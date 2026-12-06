@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#07070b" />
+<title>판테온: 이름 잃은 신들 — PANTHEON</title>
+<meta name="description" content="세계 신화를 모티프로 한 오리지널 3D 액션 게임. 여섯 신화의 신좌를 지나 이름 잃은 신들의 심장에 도달하라." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2307070b'/%3E%3Cpath d='M32 6 L56 32 L32 58 L8 32 Z' fill='none' stroke='%23d9b878' stroke-width='2'/%3E%3Cpath d='M32 20 L44 32 L32 44 L20 32 Z' fill='%23d9b878'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="css/style.css" />
+<script>
+  // 검증용 오류 수집기. 게임 로직과 무관하며 화면에는 보이지 않는다.
+  window.__PG = { errors: [], rejects: [], resources: [], logs: [] };
+  (function () {
+    try {
+      var orig = console.error;
+      console.error = function () {
+        try { window.__PG.errors.push(Array.prototype.map.call(arguments, function (a) { return String(a && a.stack ? a.stack : a); }).join(' ')); } catch (e) {}
+        return orig.apply(console, arguments);
+      };
+      window.addEventListener('error', function (e) {
+        if (e && e.target && e.target !== window && e.target.tagName) {
+          window.__PG.resources.push(String(e.target.src || e.target.href || e.target.tagName));
+        }
+      }, true);
+      window.addEventListener('error', function (e) {
+        window.__PG.errors.push('pageerror: ' + (e.message || '') + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        window.__PG.rejects.push(String(e.reason && e.reason.stack ? e.reason.stack : e.reason));
+      });
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="게임 화면"></canvas>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <!-- ── HUD ───────────────────────────────────────────── -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="realm-chip">
+        <span class="ch" id="hud-chapter">I</span>
+        <div class="rc-text">
+          <b id="hud-realm">스틱스의 여울</b>
+          <small id="hud-wave">WAVE 1 / 2</small>
+        </div>
+      </div>
+      <div class="bossbar hidden" id="bossbar">
+        <div class="boss-top">
+          <span id="boss-name">하데스</span>
+          <span id="boss-title">지하의 왕</span>
+          <span id="boss-weak" class="weak">약점 · 뇌전</span>
+        </div>
+        <div class="bossbar-track"><i id="boss-hp"></i><em id="boss-phase"></em></div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-mute" class="icon-btn" title="소리" aria-label="소리">♪</button>
+        <button id="btn-pause" class="icon-btn" title="일시정지" aria-label="일시정지">Ⅱ</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="player-panel">
+        <div class="pname"><span>무명의 순례자</span><b id="hud-element" class="elem">뇌전</b></div>
+        <div class="hpbar"><i id="hp-fill"></i><b id="hp-text">120 / 120</b></div>
+        <div class="ultbar"><i id="ult-fill"></i><span>신명 해방 · F</span></div>
+        <div class="relic-icons" id="relic-icons"></div>
+      </div>
+      <div class="skillbar" id="skillbar">
+        <button class="skill" data-slot="0" aria-label="스킬 1"><i class="ico">—</i><span class="key">Q</span><em class="cd"></em></button>
+        <button class="skill" data-slot="1" aria-label="스킬 2"><i class="ico">—</i><span class="key">E</span><em class="cd"></em></button>
+        <button class="skill" data-slot="2" aria-label="스킬 3"><i class="ico">—</i><span class="key">R</span><em class="cd"></em></button>
+      </div>
+    </div>
+
+    <div id="mobile-controls" class="hidden">
+      <div id="stick-zone"><div id="stick-base"><i id="stick-knob"></i></div></div>
+      <div class="touch-right">
+        <button id="tb-ult" class="tbtn ult">신명</button>
+        <div class="touch-row">
+          <button id="tb-dash" class="tbtn dash">회피</button>
+          <button id="tb-attack" class="tbtn attack">공격</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="floaters"></div>
+    <div id="combo" class="hidden"><b>0</b><span>연격</span></div>
+    <div id="hint" class="hidden"></div>
+  </div>
+
+  <!-- ── 화면 ───────────────────────────────────────────── -->
+  <div id="screens">
+
+    <section id="screen-title" class="screen title-screen">
+      <div class="title-top">
+        <button id="btn-sound-title" class="icon-btn" aria-label="소리">♪</button>
+      </div>
+      <div class="title-wrap">
+        <div class="title-latin">P A N T H E O N</div>
+        <h1 class="title-ko">이름 잃은 신들</h1>
+        <div class="title-rule"><i></i><span>◇</span><i></i></div>
+        <p class="title-sub">신들의 이름이 지워진 세계.<br />마지막 인간이 신화를 다시 쓴다.</p>
+        <div class="title-menu">
+          <button id="btn-start" class="menu-btn primary"><span>게임 시작</span><small>BEGIN THE PILGRIMAGE</small></button>
+          <button id="btn-codex" class="menu-btn"><span>신화 도감</span><small>CODEX MYTHOLOGIA</small></button>
+          <button id="btn-settings" class="menu-btn"><span>설정</span><small>SETTINGS</small></button>
+        </div>
+        <div class="title-meta">
+          <span id="title-memory">기억의 파편 0</span>
+          <span id="title-best">최고 기록 —</span>
+        </div>
+      </div>
+      <div class="title-foot">
+        <span>원전 신화를 모티프로 한 오리지널 게임</span>
+        <span id="title-version">v1.0.0</span>
+      </div>
+    </section>
+
+    <section id="screen-codex" class="screen panel-screen hidden">
+      <header class="panel-head">
+        <div><small>CODEX MYTHOLOGIA</small><h2>신화 도감</h2></div>
+        <button class="close-btn" data-close="codex">닫기 ×</button>
+      </header>
+      <div class="codex-body">
+        <nav class="codex-tabs" id="codex-tabs"></nav>
+        <div class="codex-main">
+          <div class="codex-realm-head" id="codex-realm-head">
+            <div><small id="codex-en">THE FORD OF STYX</small><h3 id="codex-name">스틱스의 여울</h3></div>
+            <p id="codex-tagline"></p>
+            <div class="codex-sources" id="codex-sources"></div>
+          </div>
+          <div class="codex-list" id="codex-list"></div>
+        </div>
+        <aside class="codex-detail" id="codex-detail">
+          <div class="cd-empty">항목을 선택하세요.</div>
+        </aside>
+      </div>
+      <div class="codex-legend">
+        <span><b class="tag-myth">원전</b> 실제 신화·문헌에 근거한 설명</span>
+        <span><b class="tag-made">창작</b> 이 게임이 더한 설정</span>
+        <span class="legend-note">※ 구현된 것은 6개 문화권의 일부 신격·존재뿐이며, 모든 신화를 다루지 않는다.</span>
+      </div>
+    </section>
+
+    <section id="screen-settings" class="screen panel-screen hidden">
+      <header class="panel-head">
+        <div><small>SETTINGS</small><h2>설정</h2></div>
+        <button class="close-btn" data-close="settings">닫기 ×</button>
+      </header>
+      <div class="settings-body">
+        <div class="set-row"><label>전체 음량</label><input id="set-volume" type="range" min="0" max="100" value="70" /><b id="set-volume-val">70</b></div>
+        <div class="set-row"><label>음악 음량</label><input id="set-music" type="range" min="0" max="100" value="55" /><b id="set-music-val">55</b></div>
+        <div class="set-row"><label>효과음</label><input id="set-sfx" type="range" min="0" max="100" value="80" /><b id="set-sfx-val">80</b></div>
+        <div class="set-row toggle"><label>화면 흔들림</label><button id="set-shake" class="tgl on">켜짐</button></div>
+        <div class="set-row toggle"><label>데미지 숫자</label><button id="set-damage" class="tgl on">켜짐</button></div>
+        <div class="set-row toggle"><label>고품질 광원(블룸)</label><button id="set-bloom" class="tgl on">켜짐</button></div>
+        <div class="set-row toggle"><label>터치 버튼 강제 표시</label><button id="set-touch" class="tgl off">꺼짐</button></div>
+        <div class="controls-help">
+          <h4>조작</h4>
+          <div class="ctrl-grid">
+            <div><b>이동</b><span>W A S D / 방향키</span></div>
+            <div><b>공격</b><span>마우스 좌클릭 / J</span></div>
+            <div><b>회피</b><span>Space</span></div>
+            <div><b>스킬</b><span>Q · E · R</span></div>
+            <div><b>신명 해방</b><span>F</span></div>
+            <div><b>일시정지</b><span>Esc</span></div>
+          </div>
+          <p>모바일: 왼쪽을 드래그해 이동, 오른쪽 버튼으로 공격·회피·스킬.</p>
+        </div>
+        <div class="danger-row"><button id="btn-reset" class="ghost-danger">저장 데이터 초기화</button></div>
+      </div>
+    </section>
+
+    <section id="screen-pause" class="screen panel-screen hidden">
+      <div class="pause-box">
+        <small>PAUSED</small>
+        <h2>숨을 고른다</h2>
+        <div class="pause-stats" id="pause-stats"></div>
+        <div class="pause-menu">
+          <button id="btn-resume" class="menu-btn primary"><span>계속하기</span></button>
+          <button id="btn-pause-settings" class="menu-btn"><span>설정</span></button>
+          <button id="btn-abandon" class="menu-btn danger"><span>여정 포기</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-relic" class="screen panel-screen hidden">
+      <div class="relic-wrap">
+        <small class="eyebrow">RELIC OF THE FALLEN</small>
+        <h2>신의 유물을 쥔다</h2>
+        <p class="relic-lead">하나를 고르면 여정이 끝날 때까지 지닌다. 원소는 기본 공격에 깃든다.</p>
+        <div class="relic-cards" id="relic-cards"></div>
+        <div class="relic-slot-pick hidden" id="relic-slot-pick">
+          <span>교체할 스킬 슬롯</span>
+          <div><button data-slot="0">Q</button><button data-slot="1">E</button><button data-slot="2">R</button><button data-slot="cancel" class="cancel">취소</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-dead" class="screen panel-screen hidden">
+      <div class="result-box dead">
+        <small class="eyebrow">THE PILGRIM FALLS</small>
+        <h2>이름이 흩어진다</h2>
+        <p id="dead-line" class="result-line"></p>
+        <div class="result-stats" id="dead-stats"></div>
+        <div class="result-actions">
+          <button id="btn-retry" class="menu-btn primary"><span>이 신화부터 재도전</span><small>유물을 유지한다</small></button>
+          <button id="btn-dead-title" class="menu-btn"><span>타이틀로</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-clear" class="screen panel-screen hidden">
+      <div class="result-box clear">
+        <small class="eyebrow">THE PILGRIMAGE ENDS</small>
+        <h2 id="clear-title">이름을 돌려주다</h2>
+        <p id="clear-sub" class="result-line"></p>
+        <div class="ending-lines" id="ending-lines"></div>
+        <div class="result-stats" id="clear-stats"></div>
+        <div class="result-actions">
+          <button id="btn-ngplus" class="menu-btn primary"><span>균열을 열고 다시 걷기</span><small id="ngplus-label">균열 +1</small></button>
+          <button id="btn-clear-title" class="menu-btn"><span>타이틀로</span></button>
+        </div>
+        <div class="credits">PANTHEON — THE NAMELESS · 제작: 라파엘 · Three.js / Web Audio</div>
+      </div>
+    </section>
+
+    <section id="screen-ending-choice" class="screen panel-screen hidden">
+      <div class="choice-box">
+        <small class="eyebrow">THE LAST NAME</small>
+        <h2>마지막 이름 앞에서</h2>
+        <p>신좌가 무너지고, 모아 온 이름들이 네 손안에서 맴돈다.<br />무명신의 가면이 조용히 네게 물었다.</p>
+        <div class="choice-actions">
+          <button id="btn-end-return" class="menu-btn"><span>신들에게 이름을 돌려준다</span><small>THE NAMES RETURNED</small></button>
+          <button id="btn-end-take" class="menu-btn"><span>그 이름을 가져간다</span><small>THE NAME TAKEN</small></button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── 연출 ───────────────────────────────────────────── -->
+  <div id="banner" class="hidden">
+    <div class="banner-inner">
+      <small id="banner-ch">CHAPTER I</small>
+      <div class="banner-rule"><i></i><span>◇</span><i></i></div>
+      <h2 id="banner-name">스틱스의 여울</h2>
+      <div id="banner-en">THE FORD OF STYX</div>
+      <p id="banner-tag">지하의 문이 열려 있다.</p>
+    </div>
+  </div>
+  <div id="boss-banner" class="hidden">
+    <div class="bb-inner">
+      <small id="bb-kicker">THE KEEPER OF THE REALM</small>
+      <h2 id="bb-name">하데스</h2>
+      <div id="bb-en">HADES</div>
+      <div id="bb-title">지하의 왕</div>
+      <div id="bb-weak" class="weak">약점 · 뇌전</div>
+    </div>
+  </div>
+  <div id="fade"></div>
+  <div id="loading" class="hidden"><div class="load-mark">◇</div><p>신화를 불러오는 중…</p></div>
+  <div id="rotate-hint" class="hidden">가로 화면에서 더 넓게 볼 수 있습니다</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
