@@ -79,7 +79,6 @@ export class Game {
     this.phaseLock = false;
     this.godMode = this.godMode;
     this.loadRealm(0, true);
-    this.state = 'playing';
   }
 
   loadRealm(index, fullHeal) {
@@ -119,6 +118,7 @@ export class Game {
 
     // 유물 선택 UI에서 돌아온 경우가 아니면 배너
     this.state = 'intro';
+    this.waveStarted = false;
     this.ui.banner(realm, index, () => {
       this.state = 'playing';
       if (isFinal) this.startFinal();
@@ -139,6 +139,7 @@ export class Game {
   // ── 웨이브 ─────────────────────────────────────────────
   startWave(i) {
     this.waveIndex = i;
+    this.waveStarted = true;
     const realm = this.realm;
     this.ui.setRealm(realm, this.realmIndex, i, realm.waves.length);
     const groups = realm.waves[i] || [];
@@ -187,6 +188,7 @@ export class Game {
   }
 
   checkWave() {
+    if (!this.waveStarted) return;
     if (this.waveCleared || this.spawnQueue.length || this.enemies.length) return;
     if (this.state !== 'playing') return;
     this.waveCleared = true;
