@@ -140,6 +140,7 @@ export class Game {
   startWave(i) {
     this.waveIndex = i;
     this.waveStarted = true;
+    this.waveSpawned = 0;
     const realm = this.realm;
     this.ui.setRealm(realm, this.realmIndex, i, realm.waves.length);
     const groups = realm.waves[i] || [];
@@ -160,6 +161,7 @@ export class Game {
   }
 
   spawnEnemy(def, id) {
+    this.waveSpawned = (this.waveSpawned || 0) + 1;
     const a = rand(0, TAU);
     const r = rand(17, 22.5);
     const e = new Enemy(this, def, id);
@@ -188,7 +190,7 @@ export class Game {
   }
 
   checkWave() {
-    if (!this.waveStarted) return;
+    if (!this.waveStarted || !this.waveSpawned) return;
     if (this.waveCleared || this.spawnQueue.length || this.enemies.length) return;
     if (this.state !== 'playing') return;
     this.waveCleared = true;
