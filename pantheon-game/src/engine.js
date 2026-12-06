@@ -128,8 +128,11 @@ export class Engine {
     this.renderer.shadowMap.enabled = false;
 
     this.scene = new THREE.Scene();
+    this.camera = null;
     this.scene.fog = new THREE.FogExp2(0x05060a, 0.018);
     this.camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 400);
+    this.camera.add(new THREE.PointLight(0xffe8c8, 9, 34, 2));
+    this.scene.add(this.camera);
     this.camBase = new THREE.Vector3(0, 10.2, 8.7);
     this.camTarget = new THREE.Vector3(0, 0, 0);
     this.camPos = new THREE.Vector3(0, 10.2, 8.7);

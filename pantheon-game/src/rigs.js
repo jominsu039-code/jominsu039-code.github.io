@@ -139,7 +139,7 @@ export function buildPilgrim() {
   body.add(mesh(cylG(0.07, 0.08, 0.12, 6), mat(0x1c1a28), 0, 1.52, 0));
   const head = new THREE.Group(); head.position.set(0, 1.7, 0.01); body.add(head);
   head.add(mesh(sphG(0.17, 10), mat(0x14121c), 0, 0, 0));
-  const face = mesh(boxG(0.19, 0.21, 0.04), mat(0xcfc4b0, { rough: .55 }), 0, -0.01, 0.15);
+  const face = mesh(boxG(0.19, 0.21, 0.04), mat(0x9a907c, { rough: .6 }), 0, -0.01, 0.15);
   head.add(face);
   const eyeMat = basic(0xffd98a);
   head.add(mesh(boxG(0.045, 0.016, 0.02), eyeMat, -0.05, 0.03, 0.175));
@@ -148,7 +148,7 @@ export function buildPilgrim() {
   const hood = mesh(coneG(0.26, 0.42, 8), cloth, 0, 0.14, -0.05);
   hood.rotation.x = -0.18;
   head.add(hood);
-  const hoodRim = mesh(cylG(0.255, 0.24, 0.03, 8), goldM, 0, 0.02, -0.02);
+  const hoodRim = mesh(cylG(0.255, 0.24, 0.03, 8), leather, 0, 0.02, -0.02);
   head.add(hoodRim);
 
   // 목도리 자락
