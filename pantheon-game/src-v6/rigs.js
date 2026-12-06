@@ -78,7 +78,7 @@ export function buildPilgrim() {
   const cloth = mat(0x242238, { rough: .86 });
   const cloth2 = mat(0x191725, { rough: .9 });
   const leather = mat(0x3a2e22, { rough: .7, metal: .15 });
-  const goldM = mat(0xa8823e, { metal: .9, rough: .32, e: 0x5a3c0c, ei: .5 });
+  const goldM = mat(0xa8823e, { metal: .9, rough: .32, e: 0x4a3008, ei: .18 });
 
   // 다리
   const hipL = pivot(body, -0.13, 0.82, 0);
@@ -148,7 +148,7 @@ export function buildPilgrim() {
   const hood = mesh(coneG(0.26, 0.42, 8), cloth, 0, 0.14, -0.05);
   hood.rotation.x = -0.18;
   head.add(hood);
-  const hoodRim = mesh(cylG(0.255, 0.24, 0.05, 8), goldM, 0, 0.02, -0.02);
+  const hoodRim = mesh(cylG(0.255, 0.24, 0.03, 8), goldM, 0, 0.02, -0.02);
   head.add(hoodRim);
 
   // 목도리 자락

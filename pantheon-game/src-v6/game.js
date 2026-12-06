@@ -772,8 +772,8 @@ class Player {
     this.mark.rotation.x = -Math.PI / 2; this.mark.position.y = 0.06;
     this.rig.group.add(this.mark);
     this.markMats = [ringGeo, ringMat];
-    this.light = new THREE.PointLight(0xffe0b0, 4.5, 8, 2);
-    this.light.position.set(0, 2.4, 0.6);
+    this.light = new THREE.PointLight(0xffe0b0, 2.2, 7, 2);
+    this.light.position.set(0, 3.2, 0.8);
     this.rig.group.add(this.light);
     this.radius = 0.55;
     this.x = 0; this.z = 0;

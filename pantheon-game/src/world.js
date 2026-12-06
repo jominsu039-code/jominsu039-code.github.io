@@ -40,7 +40,7 @@ function groundMaterial(realm) {
         vec2 p = vWorld.xz;
         float r = length(p);
         float ang = atan(p.y, p.x);
-        vec3 col = mix(uBase * 1.45, uDark * 0.9, smoothstep(1.5, 26.0, r));
+        vec3 col = mix(uBase * 0.78, uDark * 0.5, smoothstep(1.5, 26.0, r));
         // 미세한 석재 결
         float grain = sin(p.x * 3.1) * sin(p.y * 2.7) * 0.5 + sin(p.x * 7.3 + p.y * 1.7) * 0.25;
         col *= 1.0 + grain * 0.035;
@@ -55,7 +55,7 @@ function groundMaterial(realm) {
         rings += ring(r, 15.0, 0.014) * 0.22;
         rings += ring(r, 21.5, 0.02) * 0.3;
         rings += ring(r, 25.2, 0.035) * 0.42;
-        col += uAccent * rings * (0.5 + uPulse * 1.8);
+        col += uAccent * rings * (0.9 + uPulse * 1.8);
         // 방사 문양
         float sectors = abs(fract(ang / 6.2831853 * 24.0 + 0.5) - 0.5);
         float sectorLine = 1.0 - smoothstep(0.0, 0.01, sectors);
