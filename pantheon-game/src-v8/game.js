@@ -75,6 +75,13 @@ export class Game {
       ascension: this.save.ascension || 0,
     };
     this.stats = { kills: 0, damage: 0, taken: 0, time: 0 };
+    if (this.player) {
+      this.player.relics = [];
+      this.player.skills = [null, null, null];
+      this.player.cooldowns = [0, 0, 0];
+      this.player.element = 'none';
+      this.player.ult = 0;
+    }
     this.realmIndex = 0;
     this.phaseLock = false;
     this.godMode = this.godMode;
