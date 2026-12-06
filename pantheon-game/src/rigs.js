@@ -177,7 +177,7 @@ export function buildPilgrim() {
   const mGeo = new THREE.OctahedronGeometry(0.075, 0);
   const mMesh = new THREE.Mesh(mGeo, basic(0xf4dfae));
   mark.add(mMesh);
-  addGlow(mark, 0xffd98a, 0.55, 0, 0, 0, .5);
+  addGlow(mark, 0xffd98a, 0.45, 0, 0, 0, .3);
   root.add(mark);
 
   return {
@@ -212,7 +212,7 @@ export function buildPilgrim() {
       tail1.rotation.x = Math.sin(time * 6) * 0.08;
       tail2.rotation.x = Math.sin(time * 5 + 1) * 0.1;
       coat.forEach((c, i) => { c.rotation.x = -mv * 0.28 - Math.sin(time * 5 + i) * 0.05; });
-      aura.material.opacity = 0.06 + Math.sin(time * 2.2) * 0.02 + (s.ult ? 0.14 : 0);
+      aura.material.opacity = 0.03 + Math.sin(time * 2.2) * 0.012 + (s.ult ? 0.1 : 0);
       mark.position.y = 2.45 + Math.sin(time * 2.4) * 0.08;
       mark.rotation.y = time * 1.4;
     },

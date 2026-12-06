@@ -40,7 +40,7 @@ function groundMaterial(realm) {
         vec2 p = vWorld.xz;
         float r = length(p);
         float ang = atan(p.y, p.x);
-        vec3 col = mix(uBase * 2.35, uDark * 1.05, smoothstep(1.5, 26.0, r));
+        vec3 col = mix(uBase * 1.45, uDark * 0.9, smoothstep(1.5, 26.0, r));
         // 미세한 석재 결
         float grain = sin(p.x * 3.1) * sin(p.y * 2.7) * 0.5 + sin(p.x * 7.3 + p.y * 1.7) * 0.25;
         col *= 1.0 + grain * 0.035;
@@ -135,15 +135,15 @@ export class World {
     scene.fog = new THREE.FogExp2(realm.sky[0], realm.id === 'heart' ? 0.014 : 0.019);
 
     // 조명
-    const hemi = new THREE.HemisphereLight(realm.accent, realm.sky[0], 0.95);
+    const hemi = new THREE.HemisphereLight(realm.accent, realm.sky[0], 0.6);
     this.group.add(hemi);
-    const dir = new THREE.DirectionalLight(0xfff0d8, 2.6);
+    const dir = new THREE.DirectionalLight(0xfff0d8, 1.8);
     dir.position.set(-14, 22, 8);
     this.group.add(dir);
-    const rim = new THREE.DirectionalLight(realm.accent, 1.8);
+    const rim = new THREE.DirectionalLight(realm.accent, 1.0);
     rim.position.set(12, 8, -16);
     this.group.add(rim);
-    const center = new THREE.PointLight(realm.accent, 40, 46, 2);
+    const center = new THREE.PointLight(realm.accent, 16, 42, 2);
     center.position.set(0, 3, 0);
     this.group.add(center);
     this.centerLight = center;
@@ -194,7 +194,7 @@ export class World {
     }
     const pGeo = new THREE.BufferGeometry();
     pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const pMat = new THREE.PointsMaterial({ size: 0.16, map: makeGlowTexture(), color: realm.accent, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false, alphaTest: 0.01 });
+    const pMat = new THREE.PointsMaterial({ size: 0.13, map: makeGlowTexture(), color: realm.accent, transparent: true, opacity: .42, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false, alphaTest: 0.01 });
     this.dust = new THREE.Points(pGeo, pMat);
     this.group.add(this.dust);
     this.disposables.push(pGeo, pMat);
@@ -417,7 +417,7 @@ export class World {
     this.gmat.uniforms.uPulse.value = pulse || 0;
     this.sky.material.uniforms.uTime.value = t;
     this.ring.material.opacity = 0.4 + Math.sin(t * 1.5) * 0.12 + (pulse || 0) * 0.4;
-    this.centerLight.intensity = 34 + Math.sin(t * 1.3) * 6 + (pulse || 0) * 40;
+    this.centerLight.intensity = 14 + Math.sin(t * 1.3) * 3 + (pulse || 0) * 22;
     // 먼지
     const arr = this.dust.geometry.attributes.position.array;
     for (let i = 0; i < arr.length; i += 3) {
