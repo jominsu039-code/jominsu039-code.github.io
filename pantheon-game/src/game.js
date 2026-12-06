@@ -592,6 +592,7 @@ export class Game {
       this.engine.updateCamera(dt, this.player ? this.player : null);
       this.world && this.world.update(dt, this.time, this.pulse);
       this.fx.update(dt * 0.4, this.engine.camera);
+      this.engine.input.consume();
       return;
     }
     let step = dt;
@@ -628,6 +629,7 @@ export class Game {
     if (this.boss && this.boss.alive) this.ui.updateBoss(this.boss);
 
     if (this.state === 'playing' && !this.boss) this.checkWave();
+    this.engine.input.consume();
   }
 
   updateProjectiles(dt) {
@@ -885,8 +887,9 @@ class Player {
     if (this.dashT <= 0) this.facing = aim;
 
     // 회피
-    if ((input.tapped('Space') || input.tapped('ShiftLeft') || input.dashPressed) && this.dashCd <= 0 && this.dashT <= 0) {
-      input.dashPressed = false;
+    const wantDash = input.tapped('Space') || input.tapped('ShiftLeft') || input.dashPressed;
+    input.dashPressed = false;
+    if (wantDash && this.dashCd <= 0 && this.dashT <= 0) {
       const dir = mv.len > 0.15 ? Math.atan2(dz, dx) : this.facing;
       this.dashDir = dir;
       this.dashT = 0.17;
@@ -900,7 +903,7 @@ class Player {
     }
 
     // 공격
-    const attackHeld = input.mouseDown || input.down('KeyJ');
+    const attackHeld = input.mouseDown || input.down('KeyJ') || input.attackPressed;
     if (attackHeld && this.attackCd <= 0 && this.dashT <= 0 && this.whirl <= 0) this.attack();
     if (input.tapped('KeyJ') && this.attackCd > 0) { /* noop */ }
 

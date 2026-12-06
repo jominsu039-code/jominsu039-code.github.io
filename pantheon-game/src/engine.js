@@ -235,6 +235,7 @@ export class Input {
     this.joy = { x: 0, y: 0, active: false, id: null };
     this.attackPressed = false;
     this.dashPressed = false;
+    this.tapUntil = {};
     this.enabled = false;
     const c = engine.canvas;
 
@@ -242,6 +243,7 @@ export class Input {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
       if (!this.keys.has(e.code)) this.pressed.add(e.code);
       this.keys.add(e.code);
+      this.tapUntil[e.code] = performance.now() + 110;
     });
     addEventListener('keyup', (e) => { this.keys.delete(e.code); });
     addEventListener('blur', () => { this.keys.clear(); this.mouseDown = false; });
@@ -302,7 +304,7 @@ export class Input {
     zone.addEventListener('pointercancel', end);
   }
 
-  down(code) { return this.keys.has(code); }
+  down(code) { return this.keys.has(code) || (this.tapUntil[code] || 0) > performance.now(); }
   tapped(code) { return this.pressed.has(code); }
   consume() { this.pressed.clear(); this.attackPressed = false; this.dashPressed = false; }
 
