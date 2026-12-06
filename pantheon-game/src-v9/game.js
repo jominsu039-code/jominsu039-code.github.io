@@ -421,7 +421,7 @@ export class Game {
     this.sound.duck(0.25);
     this.fx.burst(this.player.x, this.player.z, 0xe8c98a, 30, 10, 1.4);
     this.run.deaths++;
-    this.save.memory += this.run.memoryEarned;
+    this.bankRun();
     this.save.best = Math.max(this.save.best, this.realmIndex * 100 + this.waveIndex * 10);
     this.persist();
     setTimeout(() => this.ui.showDead(this), 900);
@@ -672,7 +672,8 @@ export class Game {
   finishRun(kind) {
     const lines = ENDINGS[kind];
     this.state = 'clear';
-    this.save.memory += this.run.memoryEarned + 120;
+    this.bankRun();
+    this.save.memory += 120;
     this.save.clears = (this.save.clears || 0) + 1;
     if (!this.save.endings.includes(kind)) this.save.endings.push(kind);
     this.save.unlockedAscension = true;
@@ -759,7 +760,7 @@ export class Game {
     this.boss = null;
     this.enemies = [];
     if (this.player) this.player.rig.group.visible = false;
-    this.save.memory += this.run ? this.run.memoryEarned : 0;
+    this.bankRun();
     this.persist();
     this.ui.showTitle();
     if (this.onTitle) this.onTitle();
