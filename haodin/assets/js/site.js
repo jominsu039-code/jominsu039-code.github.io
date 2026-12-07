@@ -6,7 +6,10 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const finePointer = window.matchMedia('(pointer: fine)').matches;
 
 /* ---------- cinematic preloader ---------- */
+let introStarted = false;
 function runIntro() {
+  if (introStarted) return;
+  introStarted = true;
   const root = document.documentElement;
   const pre = $('#preloader');
 
@@ -43,13 +46,17 @@ function runIntro() {
   window.setTimeout(finish, DURATION + 1600); // failsafe
 }
 
-/* hold the intro until the page (fonts, 3D first frame) is ready, so the 0.9s count is
-   actually painted instead of being swallowed by a blocked main thread */
+/* start once the document and webfonts are ready, so the 0.9s count is actually painted
+   instead of being swallowed by a blocked main thread (the 3D module renders before this) */
 function whenPainted(fn) {
   const run = () => requestAnimationFrame(() => requestAnimationFrame(fn));
-  if (document.readyState === 'complete') { run(); return; }
-  window.addEventListener('load', run, { once: true });
-  window.setTimeout(run, 3200);
+  const afterFonts = () => {
+    const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    Promise.race([fonts, new Promise(r => setTimeout(r, 1200))]).then(() => run());
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', afterFonts, { once: true });
+  else afterFonts();
+  window.setTimeout(run, 3500); // hard fallback
 }
 if (document.documentElement.classList.contains('is-preloading')) whenPainted(runIntro);
 else runIntro();
