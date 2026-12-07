@@ -415,8 +415,6 @@ ul,ol{padding:0;list-style:none}
 .wcard-img{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
 .wcard-img img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform 1.3s var(--ease),filter .6s ease;filter:saturate(.98)}
 .wcard:hover .wcard-img img{transform:scale(1.035)}
-.crop-die img{object-position:44% 45%;transform:scale(1.18)}
-.wcard:hover .crop-die img{transform:scale(1.21)}
 .wcard-body{padding:clamp(20px,2.4vw,30px);display:flex;flex-direction:column;gap:9px;flex:1;position:relative}
 .wcard::after{
   content:"";position:absolute;left:0;right:0;top:0;height:1px;z-index:2;
