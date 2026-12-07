@@ -93,8 +93,9 @@ function init() {
     ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
 
     const win = ctx.createRadialGradient(760, 130, 6, 760, 130, 360);
-    win.addColorStop(0, 'rgba(205,242,255,1)');
-    win.addColorStop(0.32, 'rgba(56,189,248,0.34)');
+    win.addColorStop(0, 'rgba(225,250,255,1)');
+    win.addColorStop(0.18, 'rgba(120,220,255,0.6)');
+    win.addColorStop(0.42, 'rgba(56,189,248,0.22)');
     win.addColorStop(1, 'rgba(56,189,248,0)');
     ctx.fillStyle = win; ctx.fillRect(0, 0, 1024, 512);
 
@@ -214,7 +215,7 @@ function init() {
     new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(2.25, 0), 1),
     wireMat
   );
-  wire.scale.setScalar(1.0);
+  wire.scale.setScalar(0.95);
   coreGroup.add(wire);
 
   /* ---------- textures ---------- */
@@ -289,7 +290,7 @@ function init() {
   const orbitA = new THREE.Group();
   orbitA.rotation.set(THREE.MathUtils.degToRad(74), 0, THREE.MathUtils.degToRad(-18));
   world.add(orbitA);
-  orbitA.add(makeRing(2.55, 0.006, 'accent', 0.95));
+  orbitA.add(makeRing(2.55, 0.008, 'accent', 1));
   orbitA.add(makeRing(2.55, 0.04, 'accent', 0.045));
   orbitA.add(tickRing(2.55, 'accent', 96));
   const hotArc = new THREE.Mesh(
@@ -307,14 +308,14 @@ function init() {
   const orbitB = new THREE.Group();
   orbitB.rotation.set(THREE.MathUtils.degToRad(112), 0, THREE.MathUtils.degToRad(24));
   world.add(orbitB);
-  orbitB.add(makeRing(3.2, 0.004, 'accent2', 0.55));
+  orbitB.add(makeRing(3.2, 0.005, 'accent2', 0.7));
   orbitB.add(makeRing(3.2, 0.028, 'accent2', 0.03));
   orbitB.add(tickRing(3.2, 'accent2', 128));
 
   const orbitC = new THREE.Group();
   orbitC.rotation.set(THREE.MathUtils.degToRad(96), 0, THREE.MathUtils.degToRad(58));
   world.add(orbitC);
-  orbitC.add(makeRing(3.95, 0.004, 'gold', 0.4));
+  orbitC.add(makeRing(3.95, 0.0045, 'gold', 0.5));
   orbitC.add(makeRing(3.95, 0.022, 'gold', 0.025));
 
   const orbitD = new THREE.Group();
@@ -849,9 +850,9 @@ function init() {
     const coreScale = (0.58 + 0.42 * introE) * (1 + (1 - introE) * 0.35) * (1 + pulseE * 0.09) * (1 + diveE * 0.85);
     coreGroup.scale.setScalar(coreScale);
     pulse = Math.max(0, pulse - dt * 2.2);
-    rimMat.uniforms.uAmount.value = (0.3 + 0.75 * introE) + pulseE * 0.5 + diveE * 1.1;
-    halo.material.opacity = (0.1 + 0.3 * introE) + pulseE * 0.14 + diveE * 0.45;
-    halo.scale.setScalar(6.8 * (1 + pulseE * 0.12 + diveE * 0.28));
+    rimMat.uniforms.uAmount.value = (0.3 + 0.9 * introE) + pulseE * 0.5 + diveE * 1.2;
+    halo.material.opacity = (0.08 + 0.26 * introE) + pulseE * 0.14 + diveE * 0.5;
+    halo.scale.setScalar(6.1 * (1 + pulseE * 0.12 + diveE * 0.3));
     coreGlow.material.opacity = (0.12 + 0.1 * introE) + pulseE * 0.1 + diveE * 0.3;
     edgesMat.opacity = (0.2 + 0.22 * introE + pulseE * 0.2) * ringDim;
     wire.rotation.y -= dt * 0.22;
