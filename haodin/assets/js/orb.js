@@ -86,7 +86,7 @@ function init() {
     c.width = 1024; c.height = 512;
     const ctx = c.getContext('2d');
     const g = ctx.createLinearGradient(0, 0, 0, 512);
-    g.addColorStop(0, '#0b2745');
+    g.addColorStop(0, '#071624');
     g.addColorStop(0.32, '#061021');
     g.addColorStop(0.62, '#03060c');
     g.addColorStop(1, '#010204');
@@ -137,9 +137,9 @@ function init() {
 
   const coreGeo = new THREE.IcosahedronGeometry(1.72, 1);
   const coreMat = new THREE.MeshPhysicalMaterial({
-    color: 0x070b12,
+    color: 0x04060c,
     metalness: 1,
-    roughness: 0.12,
+    roughness: 0.09,
     flatShading: true,
     clearcoat: 1,
     clearcoatRoughness: 0.08,
@@ -213,7 +213,7 @@ function init() {
     new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(2.25, 0), 1),
     wireMat
   );
-  wire.scale.setScalar(1.32);
+  wire.scale.setScalar(1.1);
   coreGroup.add(wire);
 
   /* ---------- textures ---------- */
@@ -655,31 +655,44 @@ function init() {
   /* ---------- scroll progress ---------- */
   let scrollTarget = 0;
   let scrollP = 0;
+  const heroEl = document.querySelector('.hero');
+  let heroFrac = 0.1;
+  function measureHero() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const hh = heroEl ? heroEl.offsetHeight : window.innerHeight;
+    heroFrac = Math.min(0.9, Math.max(0.03, hh / Math.max(1, max)));
+  }
   function readScroll() {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     scrollTarget = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
   }
   window.addEventListener('scroll', readScroll, { passive: true });
+  window.addEventListener('load', measureHero);
   readScroll();
+  measureHero();
 
-  /* the camera slides to the middle and dives straight through the core */
-  const TRACK = [
-    { p: 0.000, x: 2.35, y: 0.05, camz: 8.6, s: 1.00, r: 0.00 },
-    { p: 0.040, x: 1.60, y: 0.28, camz: 7.4, s: 1.02, r: 0.25 },
-    { p: 0.075, x: 0.62, y: 0.16, camz: 5.0, s: 1.08, r: 0.60 },
-    { p: 0.105, x: 0.14, y: 0.06, camz: 2.6, s: 1.16, r: 0.90 },
-    { p: 0.130, x: 0.00, y: 0.00, camz: 0.55, s: 1.32, r: 1.10 },
-    { p: 0.160, x: -0.30, y: -0.10, camz: 5.4, s: 0.92, r: 1.55 },
-    { p: 0.300, x: -1.70, y: -0.30, camz: 5.9, s: 0.86, r: 2.20 },
-    { p: 0.500, x: 1.40, y: 0.70, camz: 5.2, s: 1.00, r: 3.00 },
-    { p: 0.700, x: -1.10, y: -0.05, camz: 4.7, s: 1.12, r: 3.70 },
-    { p: 0.860, x: 0.90, y: 0.45, camz: 4.4, s: 1.20, r: 4.40 },
-    { p: 1.000, x: 0.40, y: 0.35, camz: 4.1, s: 1.28, r: 5.10 }
+  /* the camera slides to the middle and dives straight through the core, once,
+     exactly while the hero leaves the screen (so the rest of the page is calm) */
+  const HERO_TRACK = [
+    { p: 0.00, x: 2.35, y: 0.05, camz: 8.6, s: 1.00, r: 0.00 },
+    { p: 0.35, x: 1.70, y: 0.22, camz: 7.6, s: 1.02, r: 0.25 },
+    { p: 0.55, x: 1.00, y: 0.16, camz: 6.2, s: 1.05, r: 0.45 },
+    { p: 0.70, x: 0.42, y: 0.08, camz: 3.6, s: 1.12, r: 0.70 },
+    { p: 0.82, x: 0.10, y: 0.02, camz: 1.6, s: 1.22, r: 0.95 },
+    { p: 0.90, x: 0.00, y: 0.00, camz: 0.25, s: 1.36, r: 1.05 },
+    { p: 1.00, x: 0.00, y: 0.00, camz: 0.25, s: 1.36, r: 1.05 }
   ];
-  function trackAt(p) {
-    let a = TRACK[0], b = TRACK[TRACK.length - 1];
-    for (let i = 0; i < TRACK.length - 1; i++) {
-      if (p >= TRACK[i].p && p <= TRACK[i + 1].p) { a = TRACK[i]; b = TRACK[i + 1]; break; }
+  const POST_TRACK = [
+    { p: 0.00, x: -0.20, y: -0.05, camz: 5.2, s: 1.00, r: 1.30 },
+    { p: 0.20, x: -1.50, y: -0.30, camz: 5.6, s: 0.92, r: 1.90 },
+    { p: 0.45, x: 1.40, y: 0.65, camz: 5.0, s: 1.02, r: 2.60 },
+    { p: 0.70, x: -1.10, y: -0.05, camz: 4.7, s: 1.10, r: 3.30 },
+    { p: 1.00, x: 0.50, y: 0.35, camz: 4.3, s: 1.22, r: 4.20 }
+  ];
+  function sampleTrack(track, p) {
+    let a = track[0], b = track[track.length - 1];
+    for (let i = 0; i < track.length - 1; i++) {
+      if (p >= track[i].p && p <= track[i + 1].p) { a = track[i]; b = track[i + 1]; break; }
     }
     const span = (b.p - a.p) || 1;
     let t = (p - a.p) / span;
@@ -742,7 +755,18 @@ function init() {
     const introE = 1 - Math.pow(1 - intro, 3);
 
     scrollP += (scrollTarget - scrollP) * 0.07;
-    const k = trackAt(scrollP);
+    const u = Math.min(1, scrollP / heroFrac);
+    const v = Math.max(0, Math.min(1, (scrollP - heroFrac) / Math.max(0.0001, 1 - heroFrac)));
+    const kH = sampleTrack(HERO_TRACK, u);
+    const kP = sampleTrack(POST_TRACK, v);
+    const mixT = smoothstep(0.9, 1, u);
+    const k = {
+      x: kH.x + (kP.x - kH.x) * mixT,
+      y: kH.y + (kP.y - kH.y) * mixT,
+      s: kH.s + (kP.s - kH.s) * mixT,
+      camz: kH.camz + (kP.camz - kH.camz) * mixT,
+      r: kH.r + (kP.r - kH.r) * mixT
+    };
 
     /* palette easing */
     const ease = 1 - Math.pow(0.001, dt);
@@ -771,9 +795,10 @@ function init() {
     nebulaMat.uniforms.uColA.value.copy(cur.nebA);
     nebulaMat.uniforms.uColB.value.copy(cur.nebB);
 
-    /* dive factor: peaks exactly when the camera reaches the core surface */
-    const dive = Math.min(1, Math.max(0, 1 - Math.abs((scrollP - 0.132) / 0.05)));
-    const diveE = dive * dive * (3 - 2 * dive);
+    /* dive: a full burst from the hero's last stretch until just past it */
+    const dive = smoothstep(0.84, 0.9, u) * (1 - smoothstep(0, 0.035, v));
+    const diveE = dive;
+    const ringDim = 1 - smoothstep(0.9, 1, u) * 0.88;
 
     smooth.x += (pointer.x - smooth.x) * 0.05;
     smooth.y += (pointer.y - smooth.y) * 0.05;
@@ -795,16 +820,15 @@ function init() {
 
     core.rotation.y += dt * 0.16;
     core.rotation.x = Math.sin(t * 0.16) * 0.06;
-    const coreAlive = scrollP < 0.148;
-    coreGroup.visible = coreAlive;
+    coreGroup.visible = u < 0.95;
     const pulseE = Math.max(0, pulse);
-    const coreScale = (0.58 + 0.42 * introE) * (1 + (1 - introE) * 0.35) * (1 + pulseE * 0.09) * (1 + diveE * 0.9);
+    const coreScale = (0.58 + 0.42 * introE) * (1 + (1 - introE) * 0.35) * (1 + pulseE * 0.09) * (1 + diveE * 0.85);
     coreGroup.scale.setScalar(coreScale);
     pulse = Math.max(0, pulse - dt * 2.2);
-    rimMat.uniforms.uAmount.value = (0.35 + 0.7 * introE) + pulseE * 0.5 + diveE * 1.4;
-    halo.material.opacity = (0.15 + 0.35 * introE) + pulseE * 0.14 + diveE * 0.5;
-    halo.scale.setScalar(7.4 * (1 + pulseE * 0.12 + diveE * 0.3));
-    edgesMat.opacity = 0.2 + 0.22 * introE + pulseE * 0.2;
+    rimMat.uniforms.uAmount.value = (0.3 + 0.75 * introE) + pulseE * 0.5 + diveE * 1.1;
+    halo.material.opacity = (0.1 + 0.3 * introE) + pulseE * 0.14 + diveE * 0.45;
+    halo.scale.setScalar(6.8 * (1 + pulseE * 0.12 + diveE * 0.28));
+    edgesMat.opacity = (0.2 + 0.22 * introE + pulseE * 0.2) * ringDim;
     wire.rotation.y -= dt * 0.22;
     wire.rotation.z += dt * 0.05;
 
@@ -814,13 +838,16 @@ function init() {
     hotArc.rotation.z += dt * 0.42;
     hotArc2.rotation.z -= dt * 0.6;
 
-    const boost = 1 + scrollP * 0.5 + diveE * 0.8;
+    const boost = (1 + scrollP * 0.3 + diveE * 0.8) * ringDim;
     ringMats.forEach(m => { m.opacity = Math.min(1, m.userData.base * boost); });
+    hotArc.material.opacity = 0.95 * ringDim;
+    hotArc2.material.opacity = 0.8 * ringDim;
+    wireMat.opacity = 0.1 * ringDim;
 
     const a = t * 0.55;
     sat.position.set(Math.cos(a) * 2.55, Math.sin(a) * 2.55, 0);
     satCore.position.copy(sat.position);
-    sat.material.opacity = 0.6 + Math.sin(t * 2.4) * 0.22;
+    sat.material.opacity = (0.6 + Math.sin(t * 2.4) * 0.22) * ringDim;
 
     /* meteors */
     for (let i = 0; i < METEOR; i++) {
@@ -882,7 +909,7 @@ function init() {
     }
 
     /* dive light burst */
-    flashMat.uniforms.uOpacity.value = diveE * 0.95;
+    flashMat.uniforms.uOpacity.value = diveE * 0.72;
     rootEl.style.setProperty('--dive', diveE.toFixed(3));
 
     if (rootEl.getAttribute('data-tone') !== 'editorial') {
