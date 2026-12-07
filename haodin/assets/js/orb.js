@@ -213,7 +213,7 @@ function init() {
     new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(2.25, 0), 1),
     wireMat
   );
-  wire.scale.setScalar(1.1);
+  wire.scale.setScalar(1.0);
   coreGroup.add(wire);
 
   /* ---------- textures ---------- */
@@ -842,7 +842,7 @@ function init() {
     ringMats.forEach(m => { m.opacity = Math.min(1, m.userData.base * boost); });
     hotArc.material.opacity = 0.95 * ringDim;
     hotArc2.material.opacity = 0.8 * ringDim;
-    wireMat.opacity = 0.1 * ringDim;
+    wireMat.opacity = 0.07 * ringDim;
 
     const a = t * 0.55;
     sat.position.set(Math.cos(a) * 2.55, Math.sin(a) * 2.55, 0);
