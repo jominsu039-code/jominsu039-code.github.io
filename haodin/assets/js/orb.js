@@ -186,6 +186,23 @@ function init() {
     return tex;
   }
   const glowTex = glowTexture();
+
+  function dotTexture() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.35, 'rgba(255,255,255,0.65)');
+    g.addColorStop(0.7, 'rgba(255,255,255,0.12)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 64, 64);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  const dotTex = dotTexture();
   const sat = new THREE.Sprite(new THREE.SpriteMaterial({
     map: glowTex, color: 0xbfeaff, transparent: true, opacity: 0.9,
     blending: THREE.AdditiveBlending, depthWrite: false
@@ -224,8 +241,8 @@ function init() {
   starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   starGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
-    size: 0.055, sizeAttenuation: true, vertexColors: true,
-    transparent: true, opacity: 0.92, depthWrite: false,
+    size: 0.075, sizeAttenuation: true, vertexColors: true, map: dotTex,
+    transparent: true, opacity: 0.92, depthWrite: false, alphaTest: 0.01,
     blending: THREE.AdditiveBlending
   }));
   scene.add(stars);
@@ -240,8 +257,8 @@ function init() {
   }
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
   const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-    color: 0x8fd3ff, size: 0.02, transparent: true, opacity: 0.35,
-    depthWrite: false, blending: THREE.AdditiveBlending
+    color: 0x8fd3ff, size: 0.045, map: dotTex, transparent: true, opacity: 0.35,
+    depthWrite: false, alphaTest: 0.01, blending: THREE.AdditiveBlending
   }));
   world.add(dust);
 
