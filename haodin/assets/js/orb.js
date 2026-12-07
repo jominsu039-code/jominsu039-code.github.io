@@ -145,7 +145,8 @@ function init() {
     clearcoatRoughness: 0.08,
     iridescence: 1,
     iridescenceIOR: 2,
-    iridescenceThicknessRange: [120, 760],
+    iridescenceThicknessMinimum: 120,
+    iridescenceThicknessMaximum: 760,
     envMapIntensity: 1.35,
     emissive: 0x041020,
     emissiveIntensity: 1
@@ -235,6 +236,13 @@ function init() {
   const dotTex = radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0.5)', 'rgba(255,255,255,0)');
 
   /* ---------- halo ---------- */
+  const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex, color: 0x9fe8ff, transparent: true, opacity: 0.22,
+    blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false
+  }));
+  coreGlow.scale.setScalar(2.8);
+  coreGroup.add(coreGlow);
+
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({
     map: glowTex, color: palette.accent, transparent: true, opacity: 0.5,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false
@@ -591,7 +599,7 @@ function init() {
       mesh.scale.setScalar(0.4);
       mesh.renderOrder = 900;
       scene.add(mesh);
-      ripples.push({ mesh, t: -i * 0.13, dur: 1.15 + i * 0.25, spark: false });
+      ripples.push({ mesh, t: -i * 0.14, dur: 1.25 + i * 0.3, spark: false });
     }
     spawnSpark(origin);
     pulse = Math.min(2.4, pulse + 0.85);
@@ -665,6 +673,8 @@ function init() {
   function readScroll() {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     scrollTarget = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    const hh = heroEl ? heroEl.offsetHeight : window.innerHeight;
+    heroFrac = Math.min(0.9, Math.max(0.03, hh / Math.max(1, max)));
   }
   window.addEventListener('scroll', readScroll, { passive: true });
   window.addEventListener('load', measureHero);
@@ -746,7 +756,8 @@ function init() {
     if (paused) return;
 
     const now = performance.now();
-    const dt = Math.min((now - prev) / 1000, 0.05);
+    const rawDt = (now - prev) / 1000;
+    const dt = Math.min(rawDt, 0.05);
     prev = now;
     elapsed += dt;
     const t = elapsed;
@@ -754,7 +765,7 @@ function init() {
     if (intro < 1) intro = Math.min(1, intro + dt / 2.8);
     const introE = 1 - Math.pow(1 - intro, 3);
 
-    scrollP += (scrollTarget - scrollP) * 0.07;
+    scrollP += (scrollTarget - scrollP) * (1 - Math.exp(-Math.min(rawDt, 0.4) * 7));
     const u = Math.min(1, scrollP / heroFrac);
     const v = Math.max(0, Math.min(1, (scrollP - heroFrac) / Math.max(0.0001, 1 - heroFrac)));
     const kH = sampleTrack(HERO_TRACK, u);
@@ -788,6 +799,7 @@ function init() {
     warmLight.color.copy(cur.gold);
     coreLight.color.copy(cur.accent);
     halo.material.color.copy(cur.accent);
+    coreGlow.material.color.copy(cur.accent).lerp(WHITE, 0.4);
     sat.material.color.copy(cur.accent2).lerp(WHITE, 0.45);
     dustMat.color.copy(cur.accent);
     starMat.uniforms.uTint.value.copy(cur.tint);
@@ -806,13 +818,13 @@ function init() {
     const xMul = narrow ? 0.4 : 1;
     world.position.x = k.x * xMul + smooth.x * 0.22;
     world.position.y = k.y * (narrow ? 1.2 : 1) - smooth.y * 0.12;
-    world.scale.setScalar(k.s * (narrow ? 0.82 : 1) * (1 + diveE * 0.12));
+    world.scale.setScalar(k.s * (narrow ? 1.0 : 1) * (1 + diveE * 0.12));
     world.rotation.y = k.r * 0.55 + smooth.x * 0.24 + t * 0.015;
     world.rotation.x = smooth.y * 0.12 + Math.sin(t * 0.2) * 0.015;
     world.rotation.z = Math.sin(scrollP * Math.PI * 2) * 0.05;
 
     /* camera: intro dolly-in, then the scroll track, then the dive */
-    const camZ = (14.2 + (k.camz - 14.2) * introE) * (narrow ? 1.08 : 1);
+    const camZ = (14.2 + (k.camz - 14.2) * introE) * (narrow ? 1.02 : 1);
     camera.position.z = camZ;
     camera.position.x = smooth.x * 0.32;
     camera.position.y = -smooth.y * 0.22;
@@ -828,6 +840,7 @@ function init() {
     rimMat.uniforms.uAmount.value = (0.3 + 0.75 * introE) + pulseE * 0.5 + diveE * 1.1;
     halo.material.opacity = (0.1 + 0.3 * introE) + pulseE * 0.14 + diveE * 0.45;
     halo.scale.setScalar(6.8 * (1 + pulseE * 0.12 + diveE * 0.28));
+    coreGlow.material.opacity = (0.12 + 0.1 * introE) + pulseE * 0.1 + diveE * 0.3;
     edgesMat.opacity = (0.2 + 0.22 * introE + pulseE * 0.2) * ringDim;
     wire.rotation.y -= dt * 0.22;
     wire.rotation.z += dt * 0.05;
@@ -897,7 +910,7 @@ function init() {
         r.mesh.scale.setScalar(0.9 + p * 3.4);
         r.mesh.material.opacity = (1 - p) * (1 - p) * 0.9;
       } else {
-        r.mesh.scale.setScalar(0.4 + p * 5.4);
+        r.mesh.scale.setScalar(0.5 + p * 8.4);
         r.mesh.material.uniforms.uOpacity.value = (1 - p) * (1 - p) * 0.95;
       }
     }
