@@ -752,6 +752,8 @@ function init() {
   let intro = reduceMotion ? 1 : 0;
   let ready = false;
   let nextIdleRing = 3.4;
+  let flashPulse = 0;
+  let prevU = null;
 
   function spawnIdleRing() {
     const ring = new THREE.Mesh(rippleGeo, rippleMaterial(palette.accent));
@@ -820,9 +822,14 @@ function init() {
     nebulaMat.uniforms.uColA.value.copy(cur.nebA);
     nebulaMat.uniforms.uColB.value.copy(cur.nebB);
 
-    /* dive: a full burst from the hero's last stretch until just past it */
-    const dive = smoothstep(0.9, 0.97, u) * (1 - smoothstep(0, 0.008, v));
-    const diveE = dive;
+    /* dive: camera geometry follows the scroll, the light burst is a one-shot
+       camera flash that clears on its own clock (stopping at the hero edge never
+       leaves the screen washed out) */
+    if (prevU !== null && prevU < 0.86 && u >= 0.86) flashPulse = 1;
+    prevU = u;
+    flashPulse = Math.max(0, flashPulse - Math.min(rawDt, 0.4) / 0.55);
+    const diveGeo = smoothstep(0.80, 0.95, u);
+    const diveE = flashPulse;
     const ringDim = 1 - smoothstep(0.9, 1, u) * 0.88;
 
     smooth.x += (pointer.x - smooth.x) * 0.05;
@@ -831,7 +838,7 @@ function init() {
     const xMul = narrow ? 0.4 : 1;
     world.position.x = k.x * xMul + smooth.x * 0.22;
     world.position.y = k.y * (narrow ? 1.2 : 1) - smooth.y * 0.12;
-    world.scale.setScalar(k.s * (narrow ? 1.0 : 1) * (1 + diveE * 0.12));
+    world.scale.setScalar(k.s * (narrow ? 1.0 : 1) * (1 + diveGeo * 0.12));
     world.rotation.y = k.r * 0.55 + smooth.x * 0.24 + t * 0.015;
     world.rotation.x = smooth.y * 0.12 + Math.sin(t * 0.2) * 0.015;
     world.rotation.z = Math.sin(scrollP * Math.PI * 2) * 0.05;
@@ -847,13 +854,13 @@ function init() {
     core.rotation.x = Math.sin(t * 0.16) * 0.06;
     coreGroup.visible = u < 0.95;
     const pulseE = Math.max(0, pulse);
-    const coreScale = (0.58 + 0.42 * introE) * (1 + (1 - introE) * 0.35) * (1 + pulseE * 0.09) * (1 + diveE * 0.85);
+    const coreScale = (0.58 + 0.42 * introE) * (1 + (1 - introE) * 0.35) * (1 + pulseE * 0.09) * (1 + diveGeo * 0.85);
     coreGroup.scale.setScalar(coreScale);
     pulse = Math.max(0, pulse - dt * 2.2);
-    rimMat.uniforms.uAmount.value = (0.3 + 0.9 * introE) + pulseE * 0.5 + diveE * 1.2;
-    halo.material.opacity = (0.08 + 0.26 * introE) + pulseE * 0.14 + diveE * 0.5;
-    halo.scale.setScalar(6.1 * (1 + pulseE * 0.12 + diveE * 0.3));
-    coreGlow.material.opacity = (0.12 + 0.1 * introE) + pulseE * 0.1 + diveE * 0.3;
+    rimMat.uniforms.uAmount.value = (0.3 + 0.9 * introE) + pulseE * 0.5 + diveGeo * 1.2;
+    halo.material.opacity = (0.08 + 0.26 * introE) + pulseE * 0.14 + diveGeo * 0.5;
+    halo.scale.setScalar(6.1 * (1 + pulseE * 0.12 + diveGeo * 0.3));
+    coreGlow.material.opacity = (0.12 + 0.1 * introE) + pulseE * 0.1 + diveGeo * 0.3;
     edgesMat.opacity = (0.2 + 0.22 * introE + pulseE * 0.2) * ringDim;
     wire.rotation.y -= dt * 0.22;
     wire.rotation.z += dt * 0.05;
@@ -864,7 +871,7 @@ function init() {
     hotArc.rotation.z += dt * 0.42;
     hotArc2.rotation.z -= dt * 0.6;
 
-    const boost = (1 + scrollP * 0.3 + diveE * 0.8) * ringDim;
+    const boost = (1 + scrollP * 0.3 + diveGeo * 0.8) * ringDim;
     ringMats.forEach(m => { m.opacity = Math.min(1, m.userData.base * boost); });
     hotArc.material.opacity = 0.95 * ringDim;
     hotArc2.material.opacity = 0.8 * ringDim;
@@ -895,9 +902,9 @@ function init() {
     starMat.uniforms.uTime.value = t;
 
     dust.rotation.y = -t * 0.02 + scrollP * 0.5;
-    dust.position.z = -scrollP * 9 - diveE * 4;
-    dustMat.size = 0.05 + scrollP * 0.05 + diveE * 0.06;
-    dustMat.opacity = 0.35 + scrollP * 0.2 + diveE * 0.3;
+    dust.position.z = -scrollP * 9 - diveGeo * 4;
+    dustMat.size = 0.05 + scrollP * 0.05 + diveGeo * 0.06;
+    dustMat.opacity = 0.35 + scrollP * 0.2 + diveGeo * 0.3;
 
     arcLight.position.x = -4.4 + Math.sin(t * 0.4) * 0.7;
     warmLight.intensity = 12 + Math.sin(t * 0.6) * 2.4;
