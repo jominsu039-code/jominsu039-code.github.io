@@ -1,79 +1,50 @@
-/* HAODIN — interface behaviour (v2: cinematic intro, tilt, magnetic, spotlight) */
+/* HAODIN — interface behaviour (v3: live atelier tones, count-ups, dive, stronger motion) */
 
 const $  = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(pointer: fine)').matches;
 
-/* ---------- cinematic preloader ---------- */
-let introStarted = false;
-function runIntro() {
-  if (introStarted) return;
-  introStarted = true;
+/* ---------- live atelier tone system (CSS variables, CSP-safe) ---------- */
+const TONES = ['cosmic', 'gold', 'editorial'];
+const THEME_COLOR = { cosmic: '#04070D', gold: '#08060A', editorial: '#F4F0E6' };
+const toneButtons = $$('button[data-tone]');
+
+function setTone(name, persist) {
+  const tone = TONES.includes(name) ? name : 'cosmic';
   const root = document.documentElement;
-  const pre = $('#preloader');
-
-  if (!pre || !root.classList.contains('is-preloading')) {
-    root.classList.add('is-ready');
-    return;
+  root.setAttribute('data-tone', tone);
+  toneButtons.forEach(b => {
+    const on = b.getAttribute('data-tone') === tone;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const meta = $('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', THEME_COLOR[tone]);
+  if (persist !== false) {
+    try { localStorage.setItem('haodin-tone', tone); } catch { /* private mode */ }
   }
-
-  const barEl = $('#plBar');
-  const count = $('#plCount');
-  const DURATION = 900;
-  const start = performance.now();
-  let done = false;
-  function finish() {
-    if (done) return;
-    done = true;
-    root.classList.add('is-ready');
-    pre.classList.add('is-open');
-    window.setTimeout(() => {
-      root.classList.remove('is-preloading');
-      try { sessionStorage.setItem('haodin-intro', '1'); } catch {}
-    }, 1250);
-  }
-
-  function tick(now) {
-    const p = Math.min(1, (now - start) / DURATION);
-    const eased = 1 - Math.pow(1 - p, 3);
-    if (count) count.textContent = String(Math.round(eased * 100)).padStart(3, '0');
-    if (barEl) barEl.style.width = (eased * 100).toFixed(1) + '%';
-    if (p < 1) requestAnimationFrame(tick);
-    else finish();
-  }
-  requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(tick)));
-  window.setTimeout(finish, DURATION + 1600); // failsafe
+  window.dispatchEvent(new CustomEvent('haodin:tone', { detail: tone }));
 }
 
-/* start once the document and webfonts are ready, so the 0.9s count is actually painted
-   instead of being swallowed by a blocked main thread (the 3D module renders before this) */
-function whenPainted(fn) {
-  const run = () => requestAnimationFrame(() => requestAnimationFrame(fn));
-  const afterFonts = () => {
-    const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    Promise.race([fonts, new Promise(r => setTimeout(r, 1200))]).then(() => run());
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', afterFonts, { once: true });
-  else afterFonts();
-  window.setTimeout(run, 3500); // hard fallback
-}
-if (document.documentElement.classList.contains('is-preloading')) whenPainted(runIntro);
-else runIntro();
+toneButtons.forEach(btn => {
+  btn.addEventListener('click', () => setTone(btn.getAttribute('data-tone')));
+});
+setTone(document.documentElement.getAttribute('data-tone') || 'cosmic', false);
 
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-
-/* ---------- scroll progress + nav state ---------- */
+/* ---------- scroll progress + nav state + shared scroll offset ---------- */
 const bar = $('#progressBar');
 const nav = $('#nav');
+const rootEl = document.documentElement;
 let ticking = false;
 
 function onScroll() {
   const doc = document.documentElement;
   const max = doc.scrollHeight - window.innerHeight;
-  const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+  const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
   if (bar) bar.style.width = (p * 100).toFixed(2) + '%';
   if (nav) nav.classList.toggle('is-scrolled', window.scrollY > 32);
+  rootEl.style.setProperty('--sp', p.toFixed(4));
   ticking = false;
 }
 window.addEventListener('scroll', () => {
@@ -136,7 +107,7 @@ $$('.h2').forEach(h => {
   h.dataset.split = '1';
 });
 
-/* ---------- hero exit parallax ---------- */
+/* ---------- hero exit parallax + pointer parallax ---------- */
 const heroInner = document.querySelector('.hero-inner');
 if (!reduceMotion && heroInner) {
   let hraf = false;
@@ -145,11 +116,21 @@ if (!reduceMotion && heroInner) {
     const y = window.scrollY;
     const vh = window.innerHeight;
     if (y > vh) return;
-    heroInner.style.transform = `translate3d(0, ${(y * 0.1).toFixed(1)}px, 0)`;
-    heroInner.style.opacity = Math.max(0, 1 - y / (vh * 0.85)).toFixed(3);
+    heroInner.style.transform = `translate3d(0, ${(y * 0.12).toFixed(1)}px, 0)`;
+    heroInner.style.opacity = Math.max(0, 1 - y / (vh * 0.8)).toFixed(3);
   };
   window.addEventListener('scroll', () => { if (!hraf) { hraf = true; requestAnimationFrame(heroFade); } }, { passive: true });
   heroFade();
+}
+
+const heroEl = document.querySelector('.hero');
+if (heroEl && finePointer && !reduceMotion) {
+  heroEl.addEventListener('pointermove', e => {
+    const r = heroEl.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    heroEl.style.setProperty('--hx', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+    heroEl.style.setProperty('--hy', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+  }, { passive: true });
 }
 
 /* ---------- active nav section ---------- */
@@ -197,6 +178,60 @@ if (reduceMotion || !('IntersectionObserver' in window)) {
   revealEls.forEach(el => io.observe(el));
 }
 
+/* ---------- section light sweep on entry ---------- */
+if ('IntersectionObserver' in window && !reduceMotion) {
+  const sweepIo = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-lit');
+      sweepIo.unobserve(entry.target);
+    });
+  }, { threshold: 0.06, rootMargin: '0px 0px -12% 0px' });
+  $$('.section, .atelier-band').forEach(el => sweepIo.observe(el));
+} else {
+  $$('.section, .atelier-band').forEach(el => el.classList.add('is-lit'));
+}
+
+/* ---------- big number count-up ---------- */
+const counters = $$('[data-count]');
+function formatCount(value, pad) {
+  const s = String(Math.round(value));
+  return pad ? s.padStart(pad, '0') : s;
+}
+function runCount(el) {
+  const target = Number(el.getAttribute('data-count')) || 0;
+  const pad = Number(el.getAttribute('data-pad')) || 0;
+  if (reduceMotion || !target) { el.textContent = formatCount(target, pad); return; }
+  const dur = target > 1000 ? 1700 : 1350;
+  const start = performance.now();
+  el.classList.add('is-counting');
+  function step(now) {
+    const p = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = formatCount(target * eased, pad);
+    if (p < 1) requestAnimationFrame(step);
+    else {
+      el.textContent = formatCount(target, pad);
+      el.classList.remove('is-counting');
+    }
+  }
+  requestAnimationFrame(step);
+}
+if (counters.length) {
+  if (!('IntersectionObserver' in window) || reduceMotion) {
+    counters.forEach(el => { el.textContent = formatCount(Number(el.getAttribute('data-count')) || 0, Number(el.getAttribute('data-pad')) || 0); });
+  } else {
+    const countIo = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        runCount(entry.target);
+        countIo.unobserve(entry.target);
+      });
+    }, { threshold: 0.55 });
+    counters.forEach(el => countIo.observe(el));
+  }
+}
+
 /* ---------- simple parallax on the manifesto image ---------- */
 const parallaxEls = $$('.mf-inner img');
 if (!reduceMotion && parallaxEls.length) {
@@ -207,7 +242,7 @@ if (!reduceMotion && parallaxEls.length) {
       const r = img.parentElement.getBoundingClientRect();
       if (r.bottom < 0 || r.top > window.innerHeight) return;
       const progress = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight;
-      img.style.setProperty('--par', (progress * -24).toFixed(1) + 'px');
+      img.style.setProperty('--par', (progress * -34).toFixed(1) + 'px');
     });
   };
   window.addEventListener('scroll', () => { if (!raf) { raf = true; requestAnimationFrame(run); } }, { passive: true });
@@ -234,8 +269,8 @@ if (finePointer && !reduceMotion) {
 
 /* ---------- 3D tilt cards (Works / Practices) ---------- */
 if (finePointer && !reduceMotion) {
-  const TILT_MAX = 4.2;
-  $$('.wcard, .feature, .p-figure').forEach(el => {
+  const TILT_MAX = 6.0;
+  $$('.wcard, .flag, .p-figure').forEach(el => {
     el.classList.add('tilt');
 
     el.addEventListener('pointerenter', () => el.classList.add('is-tilting'));
@@ -246,11 +281,11 @@ if (finePointer && !reduceMotion) {
       const py = (e.clientY - r.top) / r.height;
       el.style.setProperty('--px', (px * 100).toFixed(1) + '%');
       el.style.setProperty('--py', (py * 100).toFixed(1) + '%');
-      el.style.setProperty('--ix', ((px - 0.5) * -16).toFixed(2));
-      el.style.setProperty('--iy', ((py - 0.5) * -11).toFixed(2));
+      el.style.setProperty('--ix', ((px - 0.5) * -26).toFixed(2));
+      el.style.setProperty('--iy', ((py - 0.5) * -18).toFixed(2));
       const rx = -(py - 0.5) * TILT_MAX * 2;
       const ry = (px - 0.5) * TILT_MAX * 2;
-      el.style.transform = `perspective(1400px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      el.style.transform = `perspective(1500px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
     }, { passive: true });
     el.addEventListener('pointerleave', () => {
       el.classList.remove('is-tilting');
@@ -265,7 +300,7 @@ if (finePointer && !reduceMotion) {
 
 /* ---------- magnetic buttons ---------- */
 if (finePointer && !reduceMotion) {
-  $$('.btn, .nav-cta').forEach(btn => {
+  $$('.btn, .nav-cta, .tone-card, .dock-btn').forEach(btn => {
     btn.classList.add('magnetic');
     const label = btn.querySelector('span');
     btn.addEventListener('pointermove', e => {
@@ -274,8 +309,8 @@ if (finePointer && !reduceMotion) {
       const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
       const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
       btn.classList.add('is-mag');
-      btn.style.transform = `translate3d(${(dx * 13).toFixed(1)}px, ${(dy * 9).toFixed(1)}px, 0)`;
-      if (label) label.style.transform = `translate3d(${(dx * 5).toFixed(1)}px, ${(dy * 4).toFixed(1)}px, 0)`;
+      btn.style.transform = `translate3d(${(dx * 18).toFixed(1)}px, ${(dy * 12).toFixed(1)}px, 0)`;
+      if (label) label.style.transform = `translate3d(${(dx * 7).toFixed(1)}px, ${(dy * 5).toFixed(1)}px, 0)`;
     });
     btn.addEventListener('pointerleave', () => {
       btn.classList.remove('is-mag');

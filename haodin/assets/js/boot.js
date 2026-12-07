@@ -1,24 +1,21 @@
 /* HAODIN — boot gate (CSP-safe: no inline script)
-   1) flags the document so the cinematic intro can lock scroll before first paint
-   2) breaks out of a cross-origin frame as far as a static host allows
-      (GitHub Pages cannot send an X-Frame-Options / frame-ancestors header) */
+   v3: no black curtain. The page paints the living aurora and the hero type from the
+   first frame; the WebGL core zooms in on top of that. This file only sets the flags
+   the CSS needs before first paint, restores the visitor's chosen tone, and breaks
+   out of a cross-origin frame as far as a static host allows (GitHub Pages cannot
+   send an X-Frame-Options / frame-ancestors header). */
 (function () {
-  var d = document.documentElement, reduce = false, seen = false;
+  var d = document.documentElement;
   d.classList.add('js');
-  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  try { seen = sessionStorage.getItem('haodin-intro') === '1'; } catch (e) {}
 
-  if (!reduce && !seen) {
-    d.classList.add('is-preloading');
-    setTimeout(function () {
-      if (d.classList.contains('is-preloading') && !d.classList.contains('is-ready')) {
-        d.classList.remove('is-preloading');
-        d.classList.add('is-ready');
-      }
-    }, 8000);
-  } else {
-    d.classList.add('is-ready');
-  }
+  try {
+    var t = window.localStorage.getItem('haodin-tone');
+    if (t === 'gold' || t === 'editorial' || t === 'cosmic') d.setAttribute('data-tone', t);
+  } catch (e) { /* storage blocked: keep the default tone */ }
+
+  try {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.setAttribute('data-motion', 'reduced');
+  } catch (e) { /* no matchMedia: leave motion on */ }
 
   /* framing guard — cross-origin frames are busted, same-origin previews are left alone */
   try {

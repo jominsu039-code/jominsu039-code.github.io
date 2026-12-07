@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-tone="cosmic">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; worker-src 'none'; frame-src 'none'; upgrade-insecure-requests">
@@ -18,6 +18,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304070D'/%3E%3Ccircle cx='32' cy='32' r='9' fill='none' stroke='%2338BDF8' stroke-width='2'/%3E%3Cellipse cx='32' cy='32' rx='21' ry='8' fill='none' stroke='%23E2E8F0' stroke-width='1.4' transform='rotate(-28 32 32)'/%3E%3Ccircle cx='50' cy='21' r='2.4' fill='%23E5C98B'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/pretendard-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nanum-myeongjo-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="vendor/three.module.js">
 <link rel="stylesheet" href="assets/css/site.css">
 <script src="assets/js/boot.js"></script>
 <script type="application/ld+json">
@@ -37,32 +38,25 @@
 </head>
 <body id="top">
 
-<!-- cinematic preloader -->
-<div class="preloader" id="preloader" aria-hidden="true">
-  <div class="pl-panel pl-panel-a"></div>
-  <div class="pl-panel pl-panel-b"></div>
-  <div class="pl-seam"></div>
-  <div class="pl-inner">
-    <svg class="pl-mark" viewBox="0 0 64 64" aria-hidden="true">
-      <circle class="pm-core" cx="32" cy="32" r="9" fill="none" stroke="currentColor" stroke-width="1.2"/>
-      <ellipse class="pm-ring" cx="32" cy="32" rx="24" ry="9" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".75" transform="rotate(-28 32 32)"/>
-      <circle class="pm-dot" cx="53" cy="21" r="2.6" fill="#E5C98B"/>
-    </svg>
-    <div class="pl-word"><span>H</span><span>A</span><span>O</span><span>D</span><span>I</span><span>N</span></div>
-    <div class="pl-sub">Cosmic Digital Atelier</div>
-    <div class="pl-bar"><span id="plBar"></span></div>
-  </div>
-  <div class="pl-tag">Incheon · Republic of Korea — Est. 2026</div>
-  <div class="pl-count"><span id="plCount">000</span><em>%</em></div>
-</div>
-
-<!-- living background canvas -->
+<!-- living background: WebGL core + CSS aurora. The CSS core is on screen at 0s, the 3D takes over when ready. -->
 <div class="cosmos" aria-hidden="true">
   <canvas id="orb"></canvas>
-  <div class="aurora"><span class="aur-1"></span><span class="aur-2"></span><span class="aur-3"></span></div>
+  <div class="aurora">
+    <span class="aur-1"></span><span class="aur-2"></span><span class="aur-3"></span>
+    <span class="beam beam-a"></span><span class="beam beam-b"></span><span class="beam beam-c"></span>
+  </div>
   <div class="cosmos-veil"></div>
+  <div class="css-core" id="cssCore">
+    <span class="cc-halo"></span>
+    <span class="cc-ring cc-r1"></span>
+    <span class="cc-ring cc-r2"></span>
+    <span class="cc-ring cc-r3"></span>
+    <span class="cc-dot"></span>
+  </div>
 </div>
 <div class="spotlight" aria-hidden="true"></div>
+<div class="intro-flare" aria-hidden="true"></div>
+<div class="dive-veil" aria-hidden="true"></div>
 
 <a class="skip" href="#manifesto">본문으로 바로가기</a>
 <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
@@ -97,7 +91,8 @@
     <a href="#pillars"><i>02</i>Practices</a>
     <a href="#works"><i>03</i>Works</a>
     <a href="#process"><i>04</i>Process</a>
-    <a href="#inquiry"><i>05</i>Commission</a>
+    <a href="#atelier"><i>05</i>Atelier</a>
+    <a href="#inquiry"><i>06</i>Commission</a>
   </nav>
   <div class="mm-foot">
     <a href="mailto:jominsu039@gmail.com">jominsu039@gmail.com</a>
@@ -109,6 +104,9 @@
   <!-- HERO -->
   <section class="hero" id="hero">
     <div class="hero-veil" aria-hidden="true"></div>
+    <span class="hero-ghost" aria-hidden="true">ATELIER</span>
+    <div class="hero-rail" aria-hidden="true"><span>HAODIN · COSMIC DIGITAL ATELIER</span><span>INCHEON — REPUBLIC OF KOREA · 2026</span></div>
+
     <div class="wrap hero-inner">
       <p class="eyebrow hero-eyebrow"><span class="dot"></span>HAODIN — COSMIC DIGITAL ATELIER</p>
       <h1 class="hero-title">
@@ -124,28 +122,57 @@
       </div>
       <p class="hero-note">인천에서 만들고, 178개국에 띄웠습니다.</p>
     </div>
-    <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
 
-    <div class="hero-strip wrap">
-      <div class="hs-item">
-        <span class="hs-num">01</span>
-        <span class="hs-k">Mobile Games</span>
-        <span class="hs-v">Orbit breach · 178개국 출시</span>
+    <div class="wrap hero-stats">
+      <div class="hstat">
+        <span class="hstat-n"><b data-count="178">178</b></span>
+        <span class="hstat-k">Countries</span>
+        <p>Orbit breach 도달 국가</p>
       </div>
-      <div class="hs-item">
-        <span class="hs-num">02</span>
-        <span class="hs-k">Apps in Toss</span>
-        <span class="hs-v">미니앱 5종 정식 출시</span>
+      <div class="hstat">
+        <span class="hstat-n"><b data-count="5" data-pad="2">05</b></span>
+        <span class="hstat-k">Mini-apps</span>
+        <p>토스 정식 출시</p>
       </div>
-      <div class="hs-item">
-        <span class="hs-num">03</span>
-        <span class="hs-k">AI Media</span>
-        <span class="hs-v">쇼츠 · 애니메이션 채널 운영</span>
+      <div class="hstat">
+        <span class="hstat-n"><b data-count="4" data-pad="2">04</b></span>
+        <span class="hstat-k">Practices</span>
+        <p>게임 · 미니앱 · 미디어 · 웹</p>
       </div>
-      <div class="hs-item">
-        <span class="hs-num">04</span>
-        <span class="hs-k">Web &amp; 3D</span>
-        <span class="hs-v">인터랙티브 랜딩 제작</span>
+      <div class="hstat">
+        <span class="hstat-n"><b data-count="1" data-pad="2">01</b></span>
+        <span class="hstat-k">Person</span>
+        <p>기획부터 배포까지</p>
+      </div>
+    </div>
+
+    <div class="scroll-cue" aria-hidden="true"><span>Scroll to dive</span><i></i></div>
+  </section>
+
+  <!-- LIVE ATELIER BAND -->
+  <section class="atelier-band" id="atelier" aria-labelledby="atelierTitle">
+    <div class="wrap ab-inner">
+      <div class="ab-copy" data-reveal>
+        <p class="eyebrow"><span class="dot"></span>Live Atelier Mode</p>
+        <h2 class="ab-title" id="atelierTitle">같은 뼈대, <em>다른 무드.</em></h2>
+        <p class="ab-lead">버튼 하나로 사이트 전체의 색과 빛이 바뀝니다. 브랜드가 가진 톤에 맞춰 이 자리에서 바로 보여 드립니다. 구조는 그대로, 인상은 완전히 다르게.</p>
+      </div>
+      <div class="ab-tones" role="group" aria-label="브랜드 톤 미리보기" data-reveal>
+        <button type="button" class="tone-card is-on" data-tone="cosmic" aria-pressed="true">
+          <span class="tc-swatch sw-cosmic" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="tc-body"><span class="tc-name">HAODIN COSMIC</span><span class="tc-desc">딥 스페이스 · 아크 블루</span></span>
+          <span class="tc-go" aria-hidden="true">▶</span>
+        </button>
+        <button type="button" class="tone-card" data-tone="gold" aria-pressed="false">
+          <span class="tc-swatch sw-gold" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="tc-body"><span class="tc-name">OBSIDIAN GOLD</span><span class="tc-desc">흑요석 · 샴페인 골드</span></span>
+          <span class="tc-go" aria-hidden="true">▶</span>
+        </button>
+        <button type="button" class="tone-card" data-tone="editorial" aria-pressed="false">
+          <span class="tc-swatch sw-editorial" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="tc-body"><span class="tc-name">PURE EDITORIAL</span><span class="tc-desc">페이퍼 · 잉크 타이포</span></span>
+          <span class="tc-go" aria-hidden="true">▶</span>
+        </button>
       </div>
     </div>
   </section>
@@ -320,20 +347,21 @@
         <p class="section-lead" data-reveal>포트폴리오는 말보다 링크가 정확합니다. 스토어에 올라간 것, 지금 운영 중인 것, 그리고 이 페이지.</p>
       </div>
 
-      <article class="feature" data-reveal>
-        <div class="feature-media">
+      <article class="flag" data-reveal>
+        <div class="flag-media" aria-hidden="true">
           <img src="assets/img/games.webp" alt="Orbit breach 키아트 — 궤도 링이 감싼 흑요석 다면체" loading="lazy" width="1672" height="941">
-          <span class="chip chip-live"><i></i>Live</span>
         </div>
-        <div class="feature-body">
+        <div class="flag-veil" aria-hidden="true"></div>
+        <span class="flag-chip chip chip-live"><i></i>Live · Flagship</span>
+        <div class="flag-body">
           <p class="eyebrow">Flagship · Mobile Game · 2026</p>
-          <h3 class="feature-title">Orbit breach</h3>
-          <p class="feature-desc">우주 궤도를 배경으로 한 전술 슈팅 게임. Google Play를 통해 178개국에 출시했습니다. 기획, 아트, 구현, 스토어 운영까지 1인 제작.</p>
-          <dl class="facts">
-            <div><dt>Platform</dt><dd>Google Play</dd></div>
-            <div><dt>Reach</dt><dd>178개국</dd></div>
-            <div><dt>Role</dt><dd>기획 · 개발 · 아트</dd></div>
-          </dl>
+          <h3 class="flag-title">Orbit<br>breach</h3>
+          <p class="flag-desc">우주 궤도를 배경으로 한 전술 슈팅 게임. Google Play를 통해 178개국에 출시했습니다. 기획, 아트, 구현, 스토어 운영까지 1인 제작.</p>
+          <div class="flag-stats">
+            <div><b class="flag-n" data-count="178">178</b><em>개국</em><span>Reach</span></div>
+            <div><b class="flag-n" data-count="1" data-pad="2">01</b><em>인 제작</em><span>Role</span></div>
+            <div><b class="flag-n" data-count="2026">2026</b><em>출시</em><span>Launch</span></div>
+          </div>
           <a class="feature-link" href="https://play.google.com/store/apps/details?id=com.hadin.orbitbreach" target="_blank" rel="noopener noreferrer">
             Google Play에서 보기
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -391,8 +419,8 @@
             <h3>HAODIN Official</h3>
             <p>지금 보고 계신 페이지. Three.js 실시간 3D 오브와 다크 에디토리얼 레이아웃으로 만든 제작 샘플입니다.</p>
             <ul class="mini-list tight">
-              <li>실시간 3D · 스크롤 리빌</li>
-              <li>반응형 · 콘솔 에러 0</li>
+              <li>실시간 3D · 스크롤 다이브</li>
+              <li>실시간 톤 스위처 · 콘솔 에러 0</li>
             </ul>
           </div>
         </article>
@@ -613,6 +641,7 @@
           <a href="#manifesto">Manifesto</a>
           <a href="#pillars">Practices</a>
           <a href="#works">Works</a>
+          <a href="#atelier">Atelier Mode</a>
           <a href="#process">Process</a>
           <a href="#inquiry">Commission</a>
         </div>
@@ -638,6 +667,15 @@
     </div>
   </div>
 </footer>
+
+<!-- live atelier dock -->
+<div class="tone-dock" id="toneDock" role="group" aria-label="실시간 브랜드 톤 전환">
+  <span class="dock-k"><i aria-hidden="true"></i>Live Atelier</span>
+  <span class="dock-sep" aria-hidden="true"></span>
+  <button type="button" class="dock-btn is-on" data-tone="cosmic" aria-pressed="true"><span class="dk-dot" aria-hidden="true"></span>Cosmic</button>
+  <button type="button" class="dock-btn" data-tone="gold" aria-pressed="false"><span class="dk-dot" aria-hidden="true"></span>Obsidian Gold</button>
+  <button type="button" class="dock-btn" data-tone="editorial" aria-pressed="false"><span class="dk-dot" aria-hidden="true"></span>Editorial</button>
+</div>
 
 <!-- Inquiry modal -->
 <div class="modal" id="modal" hidden>
