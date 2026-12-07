@@ -812,7 +812,7 @@ function init() {
     nebulaMat.uniforms.uColB.value.copy(cur.nebB);
 
     /* dive: a full burst from the hero's last stretch until just past it */
-    const dive = smoothstep(0.84, 0.9, u) * (1 - smoothstep(0, 0.035, v));
+    const dive = smoothstep(0.84, 0.9, u) * (1 - smoothstep(0, 0.013, v));
     const diveE = dive;
     const ringDim = 1 - smoothstep(0.9, 1, u) * 0.88;
 
