@@ -674,9 +674,16 @@ function init() {
     const hh = heroEl ? heroEl.offsetHeight : window.innerHeight;
     heroFrac = Math.min(0.9, Math.max(0.03, hh / Math.max(1, max)));
   }
+  let lastY = 0;
+  let scrollSnap = true;
   function readScroll() {
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    scrollTarget = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    const next = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    /* a jump (nav anchor, back button, restored position) skips the smoothing so the
+       dive burst never fires just because we teleported past the hero */
+    if (Math.abs(window.scrollY - lastY) > window.innerHeight * 1.2) scrollSnap = true;
+    lastY = window.scrollY;
+    scrollTarget = next;
     const hh = heroEl ? heroEl.offsetHeight : window.innerHeight;
     heroFrac = Math.min(0.9, Math.max(0.03, hh / Math.max(1, max)));
   }
@@ -769,6 +776,7 @@ function init() {
     if (intro < 1) intro = Math.min(1, intro + dt / 2.8);
     const introE = 1 - Math.pow(1 - intro, 3);
 
+    if (scrollSnap) { scrollP = scrollTarget; scrollSnap = false; }
     scrollP += (scrollTarget - scrollP) * (1 - Math.exp(-Math.min(rawDt, 0.4) * 7));
     const u = Math.min(1, scrollP / heroFrac);
     const v = Math.max(0, Math.min(1, (scrollP - heroFrac) / Math.max(0.0001, 1 - heroFrac)));
