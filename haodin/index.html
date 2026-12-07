@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; worker-src 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HAODIN — Cosmic Digital Atelier · 게임 · 미니앱 · AI 미디어 · 웹</title>
 <meta name="description" content="하오딘은 게임, 앱인토스 미니앱, AI 미디어, 웹 아키텍처를 한 사람이 기획부터 배포까지 만드는 1인 디지털 스튜디오입니다. Orbit breach 178개국 출시, 토스 미니앱 5종.">
@@ -17,6 +19,7 @@
 <link rel="preload" href="fonts/pretendard-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nanum-myeongjo-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/boot.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -33,6 +36,34 @@
 </script>
 </head>
 <body id="top">
+
+<!-- cinematic preloader -->
+<div class="preloader" id="preloader" aria-hidden="true">
+  <div class="pl-panel pl-panel-a"></div>
+  <div class="pl-panel pl-panel-b"></div>
+  <div class="pl-seam"></div>
+  <div class="pl-inner">
+    <svg class="pl-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <circle class="pm-core" cx="32" cy="32" r="9" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <ellipse class="pm-ring" cx="32" cy="32" rx="24" ry="9" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".75" transform="rotate(-28 32 32)"/>
+      <circle class="pm-dot" cx="53" cy="21" r="2.6" fill="#E5C98B"/>
+    </svg>
+    <div class="pl-word"><span>H</span><span>A</span><span>O</span><span>D</span><span>I</span><span>N</span></div>
+    <div class="pl-sub">Cosmic Digital Atelier</div>
+    <div class="pl-bar"><span id="plBar"></span></div>
+  </div>
+  <div class="pl-tag">Incheon · Republic of Korea — Est. 2026</div>
+  <div class="pl-count"><span id="plCount">000</span><em>%</em></div>
+</div>
+
+<!-- living background canvas -->
+<div class="cosmos" aria-hidden="true">
+  <canvas id="orb"></canvas>
+  <div class="aurora"><span class="aur-1"></span><span class="aur-2"></span><span class="aur-3"></span></div>
+  <div class="cosmos-veil"></div>
+</div>
+<div class="spotlight" aria-hidden="true"></div>
+
 <a class="skip" href="#manifesto">본문으로 바로가기</a>
 <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
 <div class="grain" aria-hidden="true"></div>
@@ -77,7 +108,6 @@
 <main>
   <!-- HERO -->
   <section class="hero" id="hero">
-    <canvas id="orb" aria-hidden="true"></canvas>
     <div class="hero-veil" aria-hidden="true"></div>
     <div class="wrap hero-inner">
       <p class="eyebrow hero-eyebrow"><span class="dot"></span>HAODIN — COSMIC DIGITAL ATELIER</p>
@@ -94,6 +124,7 @@
       </div>
       <p class="hero-note">인천에서 만들고, 178개국에 띄웠습니다.</p>
     </div>
+    <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
 
     <div class="hero-strip wrap">
       <div class="hs-item">
@@ -370,9 +401,17 @@
   </section>
 
   <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-      <span>Orbit breach</span><i>◦</i><span>Apps in Toss</span><i>◦</i><span>AI Media Studio</span><i>◦</i><span>Web Architecture</span><i>◦</i><span>Character IP</span><i>◦</i>
-      <span>Orbit breach</span><i>◦</i><span>Apps in Toss</span><i>◦</i><span>AI Media Studio</span><i>◦</i><span>Web Architecture</span><i>◦</i><span>Character IP</span><i>◦</i>
+    <div class="marquee-row">
+      <div class="marquee-track">
+        <span>Orbit breach</span><i>◦</i><span>Apps in Toss</span><i>◦</i><span>AI Content Studio</span><i>◦</i><span>3D Web Architecture</span><i>◦</i><span>Character IP</span><i>◦</i>
+        <span>Orbit breach</span><i>◦</i><span>Apps in Toss</span><i>◦</i><span>AI Content Studio</span><i>◦</i><span>3D Web Architecture</span><i>◦</i><span>Character IP</span><i>◦</i>
+      </div>
+    </div>
+    <div class="marquee-row marquee-row-b">
+      <div class="marquee-track">
+        <span>178 Countries</span><i>◆</i><span>Shipped &amp; Live</span><i>◆</i><span>One Hand, End to End</span><i>◆</i><span>Incheon — Seoul</span><i>◆</i><span>Est. 2026</span><i>◆</i>
+        <span>178 Countries</span><i>◆</i><span>Shipped &amp; Live</span><i>◆</i><span>One Hand, End to End</span><i>◆</i><span>Incheon — Seoul</span><i>◆</i><span>Est. 2026</span><i>◆</i>
+      </div>
     </div>
   </div>
 
@@ -480,17 +519,17 @@
             <div class="field-row">
               <label class="field">
                 <span>이름 / 회사 <i>*</i></span>
-                <input type="text" name="name" autocomplete="name" required placeholder="홍길동 · 스튜디오 OOO">
+                <input type="text" name="name" autocomplete="name" required maxlength="80" placeholder="홍길동 · 스튜디오 OOO">
               </label>
               <label class="field">
                 <span>이메일 <i>*</i></span>
-                <input type="email" name="email" autocomplete="email" required placeholder="you@company.com">
+                <input type="email" name="email" autocomplete="email" required maxlength="120" placeholder="you@company.com">
               </label>
             </div>
 
             <label class="field">
               <span>연락처 <em>선택</em></span>
-              <input type="tel" name="phone" autocomplete="tel" placeholder="010-0000-0000">
+              <input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="010-0000-0000">
             </label>
 
             <label class="field" data-ftab="web app">
@@ -530,13 +569,13 @@
               </label>
               <label class="field">
                 <span>희망 일정</span>
-                <input type="text" name="timeline" placeholder="예: 2027년 2월, 또는 미정">
+                <input type="text" name="timeline" maxlength="80" placeholder="예: 2027년 2월, 또는 미정">
               </label>
             </div>
 
             <label class="field">
               <span>내용 <i>*</i></span>
-              <textarea name="message" rows="5" required placeholder="무엇을 만들고 싶은지, 참고할 사이트나 자료가 있다면 함께 적어 주세요."></textarea>
+              <textarea name="message" rows="5" required maxlength="2000" placeholder="무엇을 만들고 싶은지, 참고할 사이트나 자료가 있다면 함께 적어 주세요."></textarea>
             </label>
 
             <p class="form-error" id="formError" role="alert" hidden></p>

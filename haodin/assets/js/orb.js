@@ -1,28 +1,34 @@
-/* HAODIN — real-time orbital object
-   Three.js · obsidian core, arc-blue rings, starlight field */
+/* HAODIN — living cosmic background (v2)
+   Three.js · scroll-linked orbital object + nebula shader + starlight warp */
 
 import * as THREE from '../../vendor/three.module.js';
 
 const canvas = document.getElementById('orb');
-const hero = document.getElementById('hero');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-if (canvas && hero) {
+if (canvas) {
   try { init(); } catch (err) { console.warn('orb disabled', err); canvas.style.display = 'none'; }
 }
 
 function init() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  const DPR = Math.min(window.devicePixelRatio || 1, 1.8);
-  renderer.setPixelRatio(DPR);
+  renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
   camera.position.set(0, 0, 7.6);
 
-  /* a small procedural environment so the obsidian actually reflects light */
+  let w = window.innerWidth, h = window.innerHeight;
+  let narrow = w < 900;
+
+  function setDpr() {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, narrow ? 1.6 : 1.75));
+  }
+  setDpr();
+
+  /* ---------- procedural environment for the obsidian ---------- */
   function envTexture() {
     const c = document.createElement('canvas');
     c.width = 1024; c.height = 512;
@@ -84,7 +90,6 @@ function init() {
   const core = new THREE.Mesh(coreGeo, coreMat);
   world.add(core);
 
-  /* fresnel rim — the "glass edge" of the obsidian */
   const rimMat = new THREE.ShaderMaterial({
     uniforms: {
       uColor: { value: new THREE.Color(0x59c8f5) },
@@ -120,21 +125,21 @@ function init() {
   rim.scale.setScalar(1.008);
   core.add(rim);
 
-  /* thin facet lines */
-  const edges = new THREE.LineSegments(
-    new THREE.EdgesGeometry(coreGeo, 8),
-    new THREE.LineBasicMaterial({ color: 0x9fd8f5, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false })
-  );
+  const edgesMat = new THREE.LineBasicMaterial({ color: 0x9fd8f5, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false });
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(coreGeo, 8), edgesMat);
   edges.scale.setScalar(1.002);
   core.add(edges);
 
   /* ---------- orbital rings ---------- */
+  const ringMats = [];
   function makeRing(radius, tube, color, opacity) {
     const geo = new THREE.TorusGeometry(radius, tube, 6, 240);
     const mat = new THREE.MeshBasicMaterial({
       color, transparent: true, opacity,
       blending: THREE.AdditiveBlending, depthWrite: false
     });
+    mat.userData.base = opacity;
+    ringMats.push(mat);
     return new THREE.Mesh(geo, mat);
   }
 
@@ -160,16 +165,15 @@ function init() {
   world.add(orbitC);
   orbitC.add(makeRing(4.05, 0.003, 0xe5c98b, 0.32));
 
-  /* a wide arc that reads as the edge of something larger */
-  const arcGeo = new THREE.TorusGeometry(5.6, 0.0035, 6, 200, Math.PI * 0.72);
-  const arc = new THREE.Mesh(arcGeo, new THREE.MeshBasicMaterial({
-    color: 0x7fd4ff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false
-  }));
+  const arc = new THREE.Mesh(
+    new THREE.TorusGeometry(5.6, 0.0035, 6, 200, Math.PI * 0.72),
+    new THREE.MeshBasicMaterial({ color: 0x7fd4ff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
   arc.rotation.set(THREE.MathUtils.degToRad(64), THREE.MathUtils.degToRad(-8), THREE.MathUtils.degToRad(-24));
   arc.position.set(0.4, -0.6, -2.2);
   world.add(arc);
 
-  /* ---------- satellite ---------- */
+  /* ---------- textures ---------- */
   function glowTexture() {
     const c = document.createElement('canvas');
     c.width = c.height = 128;
@@ -203,6 +207,8 @@ function init() {
     return tex;
   }
   const dotTex = dotTexture();
+
+  /* ---------- satellite ---------- */
   const sat = new THREE.Sprite(new THREE.SpriteMaterial({
     map: glowTex, color: 0xbfeaff, transparent: true, opacity: 0.9,
     blending: THREE.AdditiveBlending, depthWrite: false
@@ -217,12 +223,12 @@ function init() {
   orbitA.add(satCore);
 
   /* ---------- starlight field ---------- */
-  const STAR_COUNT = window.innerWidth < 760 ? 900 : 1900;
+  const STAR_COUNT = window.innerWidth < 760 ? 820 : 1900;
   const positions = new Float32Array(STAR_COUNT * 3);
   const colors = new Float32Array(STAR_COUNT * 3);
   const tempColor = new THREE.Color();
   for (let i = 0; i < STAR_COUNT; i++) {
-    const r = 6 + Math.pow(Math.random(), 0.55) * 15;
+    const r = 6 + Math.pow(Math.random(), 0.55) * 16;
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.acos(2 * Math.random() - 1);
     positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -240,49 +246,154 @@ function init() {
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   starGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+  const starMat = new THREE.PointsMaterial({
     size: 0.075, sizeAttenuation: true, vertexColors: true, map: dotTex,
     transparent: true, opacity: 0.92, depthWrite: false, alphaTest: 0.01,
     blending: THREE.AdditiveBlending
-  }));
+  });
+  const stars = new THREE.Points(starGeo, starMat);
   scene.add(stars);
 
-  /* faint dust closer to camera */
+  /* faint dust closer to camera — streaks past on scroll */
+  const DUST = narrow ? 160 : 280;
   const dustGeo = new THREE.BufferGeometry();
-  const dPos = new Float32Array(260 * 3);
-  for (let i = 0; i < 260; i++) {
+  const dPos = new Float32Array(DUST * 3);
+  for (let i = 0; i < DUST; i++) {
     dPos[i * 3] = (Math.random() - 0.5) * 9;
     dPos[i * 3 + 1] = (Math.random() - 0.5) * 6;
     dPos[i * 3 + 2] = (Math.random() - 0.5) * 4 + 1.5;
   }
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+  const dustMat = new THREE.PointsMaterial({
     color: 0x8fd3ff, size: 0.045, map: dotTex, transparent: true, opacity: 0.35,
     depthWrite: false, alphaTest: 0.01, blending: THREE.AdditiveBlending
-  }));
+  });
+  const dust = new THREE.Points(dustGeo, dustMat);
   world.add(dust);
 
+  /* ---------- nebula backdrop shader ---------- */
+  const nebulaMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uScroll: { value: 0 },
+      uAspect: { value: w / h }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main(){
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec2 vUv;
+      uniform float uTime;
+      uniform float uScroll;
+      uniform float uAspect;
+
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+      float noise(vec2 p){
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                   mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+      }
+      float fbm(vec2 p){
+        float v = 0.0;
+        float a = 0.55;
+        for (int i = 0; i < 3; i++){ v += a * noise(p); p *= 2.03; a *= 0.5; }
+        return v;
+      }
+
+      void main(){
+        vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
+        float t = uTime * 0.022;
+        float n1 = fbm(p * 1.45 + vec2(t * 0.7, -t * 0.45) + uScroll * 0.85);
+        float n2 = noise(p * 3.2 - vec2(t * 0.5, t * 0.8) + uScroll * 0.35);
+        float a = smoothstep(0.46, 0.98, n1 * 0.78 + n2 * 0.42);
+
+        vec3 cA = vec3(0.055, 0.30, 0.62);
+        vec3 cB = vec3(0.46, 0.33, 0.15);
+        vec3 col = mix(cA, cB, smoothstep(0.35, 0.9, n2));
+
+        float vig = smoothstep(1.30, 0.18, length(p));
+        gl_FragColor = vec4(col * a * vig * 0.62, a * vig * 0.55);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    blending: THREE.AdditiveBlending
+  });
+  const nebula = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), nebulaMat);
+  nebula.scale.set(46, 30, 1);
+  nebula.position.z = -18;
+  nebula.renderOrder = -3;
+  nebula.frustumCulled = false;
+  scene.add(nebula);
+
   /* ---------- layout ---------- */
-  let w = 0, h = 0;
   function layout() {
-    const rect = hero.getBoundingClientRect();
-    w = rect.width; h = rect.height;
+    w = window.innerWidth;
+    h = window.innerHeight;
+    narrow = w < 900;
     renderer.setSize(w, h, false);
+    setDpr();
     camera.aspect = w / h;
-    const narrow = w < 900;
-    camera.fov = narrow ? 48 : 36;
+    camera.fov = narrow ? 50 : 38;
     camera.updateProjectionMatrix();
-    world.position.x = narrow ? 0 : 2.5;
-    world.position.y = narrow ? 0.85 : 0.1;
-    world.scale.setScalar(narrow ? 0.8 : 0.9);
+    nebula.visible = w >= 760;
+    nebulaMat.uniforms.uAspect.value = w / Math.max(h, 1);
+    if (reduceMotion) renderer.render(scene, camera);
   }
   layout();
   window.addEventListener('resize', layout, { passive: true });
 
-  /* ---------- interaction ---------- */
+  /* ---------- scroll progress ---------- */
+  let scrollTarget = 0;
+  let scrollP = 0;
+  function readScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    scrollTarget = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+  }
+  window.addEventListener('scroll', readScroll, { passive: true });
+  readScroll();
+
+  const TRACK = [
+    { p: 0.00, x: 2.45, y: 0.05, s: 0.90, z: 7.60, r: 0.00 },
+    { p: 0.16, x: 1.30, y: 0.62, s: 0.74, z: 6.70, r: 0.55 },
+    { p: 0.40, x: -1.90, y: -0.30, s: 0.92, z: 5.75, r: 1.30 },
+    { p: 0.66, x: 1.60, y: 0.78, s: 1.02, z: 5.05, r: 2.10 },
+    { p: 0.86, x: -1.15, y: -0.05, s: 1.12, z: 4.65, r: 2.85 },
+    { p: 1.00, x: 0.40, y: 0.35, s: 1.24, z: 4.30, r: 3.55 }
+  ];
+  function trackAt(p) {
+    let a = TRACK[0], b = TRACK[TRACK.length - 1];
+    for (let i = 0; i < TRACK.length - 1; i++) {
+      if (p >= TRACK[i].p && p <= TRACK[i + 1].p) { a = TRACK[i]; b = TRACK[i + 1]; break; }
+    }
+    const span = (b.p - a.p) || 1;
+    let t = (p - a.p) / span;
+    t = t * t * (3 - 2 * t);
+    return {
+      x: a.x + (b.x - a.x) * t,
+      y: a.y + (b.y - a.y) * t,
+      s: a.s + (b.s - a.s) * t,
+      z: a.z + (b.z - a.z) * t,
+      r: a.r + (b.r - a.r) * t
+    };
+  }
+
+  const smoothstep = (e0, e1, x) => {
+    const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0 || 1)));
+    return t * t * (3 - 2 * t);
+  };
+
+  /* ---------- pointer ---------- */
   const pointer = { x: 0, y: 0 };
   const smooth = { x: 0, y: 0 };
-  if (!reduceMotion) {
+  if (!reduceMotion && window.matchMedia('(pointer: fine)').matches) {
     window.addEventListener('pointermove', e => {
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
@@ -290,11 +401,8 @@ function init() {
   }
 
   /* ---------- loop ---------- */
-  let visible = true;
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(entries => { visible = entries[0].isIntersecting; }, { threshold: 0.01 }).observe(hero);
-  }
-  document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
+  let paused = false;
+  document.addEventListener('visibilitychange', () => { paused = document.hidden; });
 
   let raf = 0;
   let prev = performance.now();
@@ -302,7 +410,7 @@ function init() {
 
   function frame() {
     raf = requestAnimationFrame(frame);
-    if (!visible) return;
+    if (paused) return;
 
     const now = performance.now();
     const dt = Math.min((now - prev) / 1000, 0.05);
@@ -310,32 +418,58 @@ function init() {
     elapsed += dt;
     const t = elapsed;
 
-    if (!reduceMotion) {
-      smooth.x += (pointer.x - smooth.x) * 0.045;
-      smooth.y += (pointer.y - smooth.y) * 0.045;
+    scrollP += (scrollTarget - scrollP) * 0.055;
+    const k = trackAt(scrollP);
+    const coreScale = 1 - smoothstep(0.012, 0.115, scrollP);
 
-      core.rotation.y += 0.0016;
-      core.rotation.x = Math.sin(t * 0.16) * 0.06;
-      world.rotation.y = smooth.x * 0.18 + t * 0.02;
-      world.rotation.x = smooth.y * 0.1;
-      world.position.y = (w < 900 ? 0.85 : 0.1) + Math.sin(t * 0.5) * 0.04;
-      camera.position.x = smooth.x * 0.28;
-      camera.position.y = -smooth.y * 0.18;
-      camera.lookAt(0, 0, 0);
+    smooth.x += (pointer.x - smooth.x) * 0.045;
+    smooth.y += (pointer.y - smooth.y) * 0.045;
 
-      orbitB.rotation.z += dt * 0.05;
-      orbitC.rotation.z -= dt * 0.03;
+    const xMul = narrow ? 0.42 : 1;
+    world.position.x = k.x * xMul + smooth.x * 0.18;
+    world.position.y = k.y * (narrow ? 1.25 : 1);
+    world.scale.setScalar(k.s * (narrow ? 0.84 : 1));
+    world.rotation.y = k.r * 0.55 + smooth.x * 0.2 + t * 0.018;
+    world.rotation.x = smooth.y * 0.1 + Math.sin(t * 0.2) * 0.015;
+    world.rotation.z = Math.sin(scrollP * Math.PI * 2) * 0.05;
 
-      const a = t * 0.55;
-      sat.position.set(Math.cos(a) * 2.62, Math.sin(a) * 2.62, 0);
-      satCore.position.copy(sat.position);
-      sat.material.opacity = 0.65 + Math.sin(t * 2.4) * 0.2;
+    camera.position.z = k.z;
+    camera.position.x = smooth.x * 0.3;
+    camera.position.y = -smooth.y * 0.2;
+    camera.lookAt(0, 0, 0);
 
-      stars.rotation.y = t * 0.012;
-      dust.rotation.y = -t * 0.02;
+    core.rotation.y += 0.0016;
+    core.rotation.x = Math.sin(t * 0.16) * 0.06;
+    core.scale.setScalar(Math.max(0.001, coreScale));
+    core.visible = coreScale > 0.012;
+    rimMat.uniforms.uAmount.value = 0.58;
+    edgesMat.opacity = 0.18;
 
-      arcLight.position.x = -4.4 + Math.sin(t * 0.4) * 0.6;
-    }
+    orbitB.rotation.z += dt * (0.05 + scrollP * 0.12);
+    orbitC.rotation.z -= dt * (0.03 + scrollP * 0.09);
+
+    const boost = 1 + scrollP * 0.55;
+    ringMats.forEach(m => { m.opacity = Math.min(1, m.userData.base * boost); });
+
+    const a = t * 0.55;
+    sat.position.set(Math.cos(a) * 2.62, Math.sin(a) * 2.62, 0);
+    satCore.position.copy(sat.position);
+    sat.material.opacity = 0.65 + Math.sin(t * 2.4) * 0.2;
+
+    stars.rotation.y = t * 0.012 + scrollP * 0.9;
+    stars.position.z = -scrollP * 2.6;
+    starMat.size = 0.075 + scrollP * 0.045;
+
+    dust.rotation.y = -t * 0.02 + scrollP * 0.5;
+    dust.position.z = -scrollP * 9;
+    dustMat.size = 0.045 + scrollP * 0.05;
+    dustMat.opacity = 0.35 + scrollP * 0.2;
+
+    arcLight.position.x = -4.4 + Math.sin(t * 0.4) * 0.6;
+    warmLight.intensity = 7 + Math.sin(t * 0.6) * 1.2;
+
+    nebulaMat.uniforms.uTime.value = t;
+    nebulaMat.uniforms.uScroll.value = scrollP;
 
     renderer.render(scene, camera);
   }
