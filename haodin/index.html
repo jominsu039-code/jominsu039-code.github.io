@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HAODIN — Cosmic Digital Atelier · 게임 · 미니앱 · AI 미디어 · 웹</title>
+<meta name="description" content="하오딘은 게임, 앱인토스 미니앱, AI 미디어, 웹 아키텍처를 한 사람이 기획부터 배포까지 만드는 1인 디지털 스튜디오입니다. Orbit breach 178개국 출시, 토스 미니앱 5종.">
+<meta name="theme-color" content="#04070D">
+<meta property="og:title" content="HAODIN — Cosmic Digital Atelier">
+<meta property="og:description" content="게임과 미니앱, AI 미디어, 웹 아키텍처. 기획부터 배포까지 한 사람이 끝까지 책임집니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jominsu039-code.github.io/haodin/">
+<link rel="canonical" href="https://jominsu039-code.github.io/haodin/">
+<meta property="og:image" content="assets/img/atelier.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304070D'/%3E%3Ccircle cx='32' cy='32' r='9' fill='none' stroke='%2338BDF8' stroke-width='2'/%3E%3Cellipse cx='32' cy='32' rx='21' ry='8' fill='none' stroke='%23E2E8F0' stroke-width='1.4' transform='rotate(-28 32 32)'/%3E%3Ccircle cx='50' cy='21' r='2.4' fill='%23E5C98B'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/pretendard-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nanum-myeongjo-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "HAODIN",
+  "alternateName": "하오딘",
+  "url": "https://jominsu039-code.github.io/haodin/",
+  "email": "jominsu039@gmail.com",
+  "founder": { "@type": "Person", "name": "조민수" },
+  "foundingDate": "2026",
+  "address": { "@type": "PostalAddress", "addressRegion": "인천", "addressCountry": "KR" },
+  "description": "게임, 앱인토스 미니앱, AI 미디어, 웹 아키텍처를 만드는 1인 디지털 스튜디오."
+}
+</script>
+</head>
+<body id="top">
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="HAODIN 홈">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="4.6" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <ellipse cx="16" cy="16" rx="12" ry="4.4" fill="none" stroke="currentColor" stroke-width=".9" opacity=".65" transform="rotate(-28 16 16)"/>
+      <circle cx="26.2" cy="10.6" r="1.5" fill="#E5C98B"/>
+    </svg>
+    <span class="brand-word">HAODIN</span>
+  </a>
+  <nav class="nav-links" aria-label="주요 섹션">
+    <a href="#manifesto"><i>01</i>Manifesto</a>
+    <a href="#pillars"><i>02</i>Practices</a>
+    <a href="#works"><i>03</i>Works</a>
+    <a href="#process"><i>04</i>Process</a>
+  </nav>
+  <a class="nav-cta" href="#inquiry"><span>Commission</span>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+  <button class="nav-toggle" id="navToggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobileMenu">
+    <span></span><span></span>
+  </button>
+</header>
+
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <nav aria-label="모바일 메뉴">
+    <a href="#manifesto"><i>01</i>Manifesto</a>
+    <a href="#pillars"><i>02</i>Practices</a>
+    <a href="#works"><i>03</i>Works</a>
+    <a href="#process"><i>04</i>Process</a>
+    <a href="#inquiry"><i>05</i>Commission</a>
+  </nav>
+  <div class="mm-foot">
+    <a href="mailto:jominsu039@gmail.com">jominsu039@gmail.com</a>
+    <span>인천 · 대한민국</span>
+  </div>
+</div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <canvas id="orb" aria-hidden="true"></canvas>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <p class="eyebrow hero-eyebrow"><span class="dot"></span>HAODIN — COSMIC DIGITAL ATELIER</p>
+      <h1 class="hero-title">
+        <span class="line"><span>아이디어를</span></span>
+        <span class="line"><span>궤도에 올리는 일<em>.</em></span></span>
+      </h1>
+      <p class="hero-lead">게임과 미니앱, AI 미디어, 웹 아키텍처. 기획부터 배포까지 한 사람이 끝까지 책임지는 1인 디지털 스튜디오입니다.</p>
+      <div class="hero-actions">
+        <a class="btn btn-solid" href="#works"><span>작업 보기</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#inquiry">프로젝트 문의</a>
+      </div>
+      <p class="hero-note">인천에서 만들고, 178개국에 띄웠습니다.</p>
+    </div>
+
+    <div class="hero-strip wrap">
+      <div class="hs-item">
+        <span class="hs-num">01</span>
+        <span class="hs-k">Mobile Games</span>
+        <span class="hs-v">Orbit breach · Google Play 178개국</span>
+      </div>
+      <div class="hs-item">
+        <span class="hs-num">02</span>
+        <span class="hs-k">Apps in Toss</span>
+        <span class="hs-v">미니앱 5종 정식 출시</span>
+      </div>
+      <div class="hs-item">
+        <span class="hs-num">03</span>
+        <span class="hs-k">AI Media</span>
+        <span class="hs-v">쇼츠 · 애니메이션 채널 운영</span>
+      </div>
+      <div class="hs-item">
+        <span class="hs-num">04</span>
+        <span class="hs-k">Web &amp; 3D</span>
+        <span class="hs-v">인터랙티브 랜딩 제작</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 MANIFESTO -->
+  <section class="section manifesto" id="manifesto">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="sec-num">01</span>
+        <span class="sec-label">Manifesto</span>
+        <span class="sec-line"></span>
+        <span class="sec-side">Est. 2026 · Incheon</span>
+      </div>
+
+      <div class="mani-top">
+        <h2 class="h2" data-reveal>혼자 만들기 때문에,<br><em>끝까지 봅니다.</em></h2>
+        <div class="mani-side" data-reveal>
+          <p>하오딘은 2026년 인천에서 시작한 1인 디지털 스튜디오입니다. 모바일 게임 <strong>Orbit breach</strong>를 Google Play 178개국에 올리고, 토스 미니앱 다섯 종을 잇달아 출시했습니다. 그 사이에 배운 건 하나입니다. 좋은 화면은 결국 구조에서 나온다는 것.</p>
+          <p>그래서 눈에 보이는 마지막 한 겹보다 그 아래의 뼈대를 먼저 세웁니다. 무엇을 만들지, 어떤 데이터로 움직일지, 어디까지가 이번 범위인지. 이 세 가지를 먼저 정하고 나서야 디자인을 시작합니다.</p>
+          <p>외주를 맡기면 중간에 담당자가 바뀌는 일이 많습니다. 하오딘은 기획부터 배포, 그 이후의 수정까지 같은 사람이 맡습니다. 진행 상황을 물어볼 사람도, 책임을 물을 사람도 한 명입니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <figure class="mani-figure" data-reveal>
+      <div class="mf-inner">
+        <img src="assets/img/atelier.webp" alt="푸른 빛을 머금은 흑요석 결정이 떠 있는 어두운 아틀리에 콘셉트 이미지" loading="lazy" width="1672" height="941">
+      </div>
+      <figcaption class="wrap">
+        <span>HAODIN ATELIER — 작업실을 옮긴 콘셉트 이미지</span>
+        <span class="cap-note">AI-generated concept visual</span>
+      </figcaption>
+    </figure>
+
+    <div class="wrap">
+      <div class="principles">
+        <article class="principle" data-reveal>
+          <span class="p-num">01</span>
+          <h3>구조 먼저<span>Structure first</span></h3>
+          <p>보기 좋은 효과보다 오래 버티는 구조를 먼저 짭니다. 몇 년 뒤에 고쳐도 무너지지 않게.</p>
+        </article>
+        <article class="principle" data-reveal>
+          <span class="p-num">02</span>
+          <h3>출시하고 다듬기<span>Ship, then refine</span></h3>
+          <p>완벽을 기다리며 미루지 않습니다. 실제 사용자 앞에 먼저 세우고, 반응을 보고 고칩니다.</p>
+        </article>
+        <article class="principle" data-reveal>
+          <span class="p-num">03</span>
+          <h3>한 손으로 끝까지<span>One hand, end to end</span></h3>
+          <p>기획, 디자인, 개발, 배포, 운영. 중간에 손이 바뀌지 않습니다. 그래서 일관됩니다.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 PILLARS -->
+  <section class="section pillars" id="pillars">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="sec-num">02</span>
+        <span class="sec-label">Four Practices</span>
+        <span class="sec-line"></span>
+        <span class="sec-side">04 Disciplines</span>
+      </div>
+
+      <div class="pillars-head">
+        <h2 class="h2" data-reveal>네 갈래의 일,<br><em>같은 기준.</em></h2>
+        <p class="section-lead" data-reveal>지금 실제로 하고 있는 일만 적었습니다. 탭을 눌러 각 분야의 작업 방식과 결과물을 확인하세요.</p>
+      </div>
+
+      <div class="pillar-ui" data-reveal>
+        <div class="pillar-tabs" role="tablist" aria-label="사업 분야">
+          <button class="ptab is-active" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1" data-tab="1">
+            <span class="pt-num">01</span>
+            <span class="pt-txt"><span class="pt-en">Mobile Games</span><span class="pt-ko">게임 · 인터랙티브 앱</span></span>
+            <span class="pt-bar"></span>
+          </button>
+          <button class="ptab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" data-tab="2" tabindex="-1">
+            <span class="pt-num">02</span>
+            <span class="pt-txt"><span class="pt-en">Apps in Toss</span><span class="pt-ko">핀테크 미니앱</span></span>
+            <span class="pt-bar"></span>
+          </button>
+          <button class="ptab" role="tab" id="tab-3" aria-selected="false" aria-controls="panel-3" data-tab="3" tabindex="-1">
+            <span class="pt-num">03</span>
+            <span class="pt-txt"><span class="pt-en">AI Media &amp; IP</span><span class="pt-ko">AI 미디어 · 캐릭터</span></span>
+            <span class="pt-bar"></span>
+          </button>
+          <button class="ptab" role="tab" id="tab-4" aria-selected="false" aria-controls="panel-4" data-tab="4" tabindex="-1">
+            <span class="pt-num">04</span>
+            <span class="pt-txt"><span class="pt-en">Web &amp; 3D</span><span class="pt-ko">웹 · 디지털 아키텍처</span></span>
+            <span class="pt-bar"></span>
+          </button>
+        </div>
+
+        <div class="pillar-panels">
+          <div class="ppanel is-active" role="tabpanel" id="panel-1" aria-labelledby="tab-1">
+            <figure class="p-figure"><img src="assets/img/games.webp" alt="푸른 궤도 링이 감싼 흑요석 다면체 게임 키아트" loading="lazy" width="1672" height="941"><span class="p-badge">01 · Games</span></figure>
+            <div class="p-body">
+              <h3>스토어에 올라간 게임을 만듭니다.</h3>
+              <p>기획, 아트 디렉션, 구현, 심사 대응까지 한 번에 끝냅니다. 실제 출시와 운영을 겪었기 때문에, 화면이 예쁜 것과 게임이 돌아가는 것은 다르다는 걸 압니다.</p>
+              <ul class="p-points">
+                <li>Google Play 글로벌 출시 — <strong>Orbit breach</strong>, 178개국</li>
+                <li>실시간 3D · 2.5D 아트워크 직접 제작</li>
+                <li>광고 · 인앱결제 수익화 구조 설계</li>
+              </ul>
+              <div class="tags"><span>게임 기획</span><span>시스템 설계</span><span>2.5D 아트</span><span>스토어 심사</span></div>
+              <div class="p-works"><span>Works</span><p>Orbit breach <i>· Live</i><br>강호 주사위 <i>· In development</i></p></div>
+            </div>
+          </div>
+
+          <div class="ppanel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
+            <figure class="p-figure"><img src="assets/img/apps.webp" alt="어두운 공간에 떠 있는 반투명 유리 인터페이스 패널" loading="lazy" width="1672" height="941"><span class="p-badge">02 · Mini-Apps</span></figure>
+            <div class="p-body">
+              <h3>토스 안에서 바로 열리는 작은 도구.</h3>
+              <p>설치 없이 쓰는 미니앱은 화면이 좁고 시간이 짧습니다. 첫 화면에서 목적이 바로 보이도록 설계하고, 콘솔 등록과 심사까지 직접 마쳤습니다.</p>
+              <ul class="p-points">
+                <li>정식 출시 5종 — 오늘 품절템 레이더 · 겨울 소원 스노우볼 · 제철코어 달력 · 돈복 부적 · 오빗브리치</li>
+                <li>토스 미니앱 SDK · 콘솔 심사 대응</li>
+                <li>재방문을 만드는 알림 · 공유 루프 설계</li>
+              </ul>
+              <div class="tags"><span>Apps in Toss</span><span>미니앱 SDK</span><span>심사 · 출시</span><span>광고 수익화</span></div>
+              <div class="p-works"><span>Works</span><p>생활 도구 미니앱 5종 <i>· Live</i></p></div>
+            </div>
+          </div>
+
+          <div class="ppanel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
+            <figure class="p-figure"><img src="assets/img/media.webp" alt="우주를 배경으로 휘어진 크롬 리본 조형물" loading="lazy" width="1672" height="941"><span class="p-badge">03 · Media</span></figure>
+            <div class="p-body">
+              <h3>AI로 만들되, AI 티가 나지 않게.</h3>
+              <p>쇼츠, 애니메이션, 캐릭터. 생성 도구는 수단일 뿐이고, 결국 사람이 쓴 것처럼 읽히는가가 남습니다. 채널을 직접 운영하며 그 기준을 계속 다듬고 있습니다.</p>
+              <ul class="p-points">
+                <li>유튜브 · 틱톡 · 인스타그램 채널 직접 운영</li>
+                <li>시나리오 → 스토리보드 → 생성 → 편집 → 사운드 파이프라인</li>
+                <li>캐릭터 IP와 세계관을 재사용 가능한 자산으로 정리</li>
+              </ul>
+              <div class="tags"><span>시나리오</span><span>영상 생성</span><span>편집 · 사운드</span><span>캐릭터 IP</span></div>
+              <div class="p-works"><span>Works</span><p>다채널 쇼츠 · 애니메이션 <i>· Ongoing</i></p></div>
+            </div>
+          </div>
+
+          <div class="ppanel" role="tabpanel" id="panel-4" aria-labelledby="tab-4" hidden>
+            <figure class="p-figure"><img src="assets/img/web.webp" alt="별이 뜬 밤, 물 위에 선 검은 유리 건축물과 푸른 빛의 궤적" loading="lazy" width="1672" height="941"><span class="p-badge">04 · Web</span></figure>
+            <div class="p-body">
+              <h3>브랜드의 첫인상을 만드는 화면.</h3>
+              <p>랜딩과 3D 인터랙티브 웹. 보기 좋은 것에서 멈추지 않고, 로딩과 접근성, 배포까지 마무리합니다. 지금 보고 계신 이 사이트도 같은 방식으로 만들었습니다.</p>
+              <ul class="p-points">
+                <li>Three.js 실시간 3D · 스크롤 인터랙션</li>
+                <li>반응형 · 접근성 · 성능 최적화</li>
+                <li>GitHub Pages · Vercel 배포와 도메인 세팅</li>
+              </ul>
+              <div class="tags"><span>브랜드 랜딩</span><span>Three.js</span><span>반응형</span><span>배포</span></div>
+              <div class="p-works"><span>Works</span><p>haodin.studio — 이 사이트 <i>· Live</i></p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 WORKS -->
+  <section class="section works" id="works">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="sec-num">03</span>
+        <span class="sec-label">Selected Works</span>
+        <span class="sec-line"></span>
+        <span class="sec-side">2026 —</span>
+      </div>
+
+      <div class="works-head">
+        <h2 class="h2" data-reveal>실제로 <em>출시한</em> 것들.</h2>
+        <p class="section-lead" data-reveal>포트폴리오는 말보다 링크가 정확합니다. 스토어에 올라간 것, 지금 운영 중인 것, 그리고 이 페이지.</p>
+      </div>
+
+      <article class="feature" data-reveal>
+        <div class="feature-media">
+          <img src="assets/img/games.webp" alt="Orbit breach 키아트 — 궤도 링이 감싼 흑요석 다면체" loading="lazy" width="1672" height="941">
+          <span class="chip chip-live"><i></i>Live</span>
+        </div>
+        <div class="feature-body">
+          <p class="eyebrow">Flagship · Mobile Game · 2026</p>
+          <h3 class="feature-title">Orbit breach</h3>
+          <p class="feature-desc">우주 궤도를 배경으로 한 전술 슈팅 게임. Google Play를 통해 178개국에 출시했습니다. 기획, 아트, 구현, 스토어 운영까지 1인 제작.</p>
+          <dl class="facts">
+            <div><dt>Platform</dt><dd>Google Play</dd></div>
+            <div><dt>Reach</dt><dd>178개국</dd></div>
+            <div><dt>Role</dt><dd>기획 · 개발 · 아트</dd></div>
+          </dl>
+          <a class="feature-link" href="https://play.google.com/store/apps/details?id=com.hadin.orbitbreach" target="_blank" rel="noopener noreferrer">
+            Google Play에서 보기
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <div class="work-grid">
+        <article class="wcard" data-reveal>
+          <figure class="wcard-img"><img src="assets/img/apps.webp" alt="토스 미니앱 콘셉트 — 떠 있는 유리 패널" loading="lazy" width="1672" height="941"><span class="wcard-idx">01</span><span class="chip chip-live"><i></i>Live</span></figure>
+          <div class="wcard-body">
+            <p class="wcard-meta">Apps in Toss · 5 titles</p>
+            <h3>생활 도구 미니앱 5종</h3>
+            <p>토스 안에서 설치 없이 쓰는 미니앱. 기획, 구현, 콘솔 심사와 출시를 각각 마쳤습니다.</p>
+            <ul class="mini-list">
+              <li><a href="https://minion.toss.im/h8Wucek4" target="_blank" rel="noopener noreferrer">오늘 품절템 레이더<i>↗</i></a></li>
+              <li><a href="https://minion.toss.im/NEcdQ8Ev" target="_blank" rel="noopener noreferrer">겨울 소원 스노우볼<i>↗</i></a></li>
+              <li><a href="https://minion.toss.im/h9Bdthxh" target="_blank" rel="noopener noreferrer">제철코어 달력<i>↗</i></a></li>
+              <li><a href="https://minion.toss.im/zFK4ZdMb" target="_blank" rel="noopener noreferrer">돈복 부적<i>↗</i></a></li>
+              <li>오빗브리치</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="wcard" data-reveal>
+          <figure class="wcard-img crop-die"><img src="assets/img/games.webp" alt="강호 주사위 콘셉트 아트" loading="lazy" width="1672" height="941"><span class="wcard-idx">02</span><span class="chip chip-dev"><i></i>In development</span></figure>
+          <div class="wcard-body">
+            <p class="wcard-meta">Mobile Game · In development</p>
+            <h3>강호 주사위</h3>
+            <p>무협 문파를 키우는 주사위 보드게임. 2.5D 아트와 사운드, UI까지 직접 제작 중입니다.</p>
+            <ul class="mini-list tight">
+              <li>주사위 · 문파 성장 시스템</li>
+              <li>2.5D 아트 · 사운드 디렉션</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="wcard" data-reveal>
+          <figure class="wcard-img"><img src="assets/img/media.webp" alt="AI 미디어 스튜디오 콘셉트 — 크롬 리본과 은하" loading="lazy" width="1672" height="941"><span class="wcard-idx">03</span><span class="chip chip-live"><i></i>Ongoing</span></figure>
+          <div class="wcard-body">
+            <p class="wcard-meta">AI Media &amp; IP · Ongoing</p>
+            <h3>쇼츠 · 애니메이션 채널</h3>
+            <p>유튜브, 틱톡, 인스타그램 채널을 직접 기획하고 운영합니다. 쇼츠, 애니메이션, ASMR까지.</p>
+            <ul class="mini-list tight">
+              <li>다채널 동시 운영</li>
+              <li>캐릭터 IP · 세계관 제작</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="wcard" data-reveal>
+          <figure class="wcard-img"><img src="assets/img/web.webp" alt="HAODIN 웹사이트 콘셉트 — 물 위의 검은 유리 건축물" loading="lazy" width="1672" height="941"><span class="wcard-idx">04</span><span class="chip chip-live"><i></i>This site</span></figure>
+          <div class="wcard-body">
+            <p class="wcard-meta">Web &amp; 3D · Live</p>
+            <h3>haodin.studio</h3>
+            <p>지금 보고 계신 페이지. Three.js 실시간 3D 오브와 다크 에디토리얼 레이아웃으로 만든 제작 샘플입니다.</p>
+            <ul class="mini-list tight">
+              <li>실시간 3D · 스크롤 리빌</li>
+              <li>반응형 · 콘솔 에러 0</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Orbit breach</span><i>◦</i><span>Apps in Toss</span><i>◦</i><span>AI Media Studio</span><i>◦</i><span>Web Architecture</span><i>◦</i><span>Character IP</span><i>◦</i>
+      <span>Orbit breach</span><i>◦</i><span>Apps in Toss</span><i>◦</i><span>AI Media Studio</span><i>◦</i><span>Web Architecture</span><i>◦</i><span>Character IP</span><i>◦</i>
+    </div>
+  </div>
+
+  <!-- 04 PROCESS -->
+  <section class="section process" id="process">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="sec-num">04</span>
+        <span class="sec-label">Craft &amp; Process</span>
+        <span class="sec-line"></span>
+        <span class="sec-side">Five stages</span>
+      </div>
+
+      <div class="process-head">
+        <h2 class="h2" data-reveal>다섯 단계,<br><em>한 사람.</em></h2>
+        <p class="section-lead" data-reveal>확정된 것만 약속하고, 진행 상황은 숨기지 않고 공유합니다. 막히면 먼저 말씀드립니다.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step" data-reveal>
+          <span class="step-num">01</span>
+          <div class="step-body">
+            <p class="step-en">Conversation</p>
+            <h3>대화</h3>
+            <p>목적, 예산, 일정, 참고 자료를 듣습니다. 이 단계에서 받을 수 없는 일이라면 먼저 말씀드립니다. 시작하고 나서 어긋나는 것보다 낫습니다.</p>
+          </div>
+        </li>
+        <li class="step" data-reveal>
+          <span class="step-num">02</span>
+          <div class="step-body">
+            <p class="step-en">Architecture</p>
+            <h3>설계</h3>
+            <p>화면 구조와 데이터 흐름, 기술 스택을 정합니다. 이 단계가 끝나면 범위와 견적, 일정이 확정됩니다. 이후의 변경은 별도로 협의합니다.</p>
+          </div>
+        </li>
+        <li class="step" data-reveal>
+          <span class="step-num">03</span>
+          <div class="step-body">
+            <p class="step-en">Design</p>
+            <h3>디자인</h3>
+            <p>타이포그래피, 색, 인터랙션을 시안으로 보여드립니다. 피드백을 반영해 다듬습니다. 수정 범위는 시작 전에 정합니다.</p>
+          </div>
+        </li>
+        <li class="step" data-reveal>
+          <span class="step-num">04</span>
+          <div class="step-body">
+            <p class="step-en">Build</p>
+            <h3>구현</h3>
+            <p>진행 중인 화면을 열어볼 수 있는 링크를 공유합니다. 완성 전에도 진행 상황을 직접 확인하실 수 있습니다.</p>
+          </div>
+        </li>
+        <li class="step" data-reveal>
+          <span class="step-num">05</span>
+          <div class="step-body">
+            <p class="step-en">Launch &amp; Handover</p>
+            <h3>배포 · 인계</h3>
+            <p>도메인, 배포, 분석 도구를 세팅하고 소스 코드와 계정 권한을 함께 넘깁니다. 이후 수정 범위도 문서로 남깁니다.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="note-row" data-reveal>
+        <div class="note">
+          <span class="note-k">Note</span>
+          <p>견적은 범위가 확정된 뒤에 드립니다. 대략적인 예산 규모만으로도 상담은 가능합니다.</p>
+        </div>
+        <div class="note">
+          <span class="note-k">Note</span>
+          <p>혼자 진행하기 때문에 한 번에 맡는 프로젝트 수가 많지 않습니다. 그만큼 일정이 밀리지 않습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 INQUIRY -->
+  <section class="section inquiry" id="inquiry">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <span class="sec-num">05</span>
+        <span class="sec-label">Commission</span>
+        <span class="sec-line"></span>
+        <span class="sec-side">Open for commissions</span>
+      </div>
+
+      <div class="inq-grid">
+        <div class="inq-intro" data-reveal>
+          <h2 class="h2">만들고 싶은 것이<br><em>있다면.</em></h2>
+          <p class="section-lead">아래 내용을 남겨 주시면 확인 후 회신드립니다. 급한 일정이면 메일 제목에 날짜를 적어 주세요.</p>
+          <div class="inq-meta">
+            <div><span>Email</span><a href="mailto:jominsu039@gmail.com">jominsu039@gmail.com</a></div>
+            <div><span>Based in</span><p>인천, 대한민국</p></div>
+            <div><span>Response</span><p>영업일 기준으로 답장드립니다</p></div>
+          </div>
+          <p class="inq-privacy">이 페이지는 입력한 내용을 서버에 저장하지 않습니다. 전송은 사용자의 메일 앱에서 이루어집니다.</p>
+        </div>
+
+        <div class="form-card" data-reveal>
+          <div class="form-tabs" role="tablist" aria-label="문의 종류">
+            <button class="ftab is-active" role="tab" aria-selected="true" data-formtab="web">웹사이트 외주</button>
+            <button class="ftab" role="tab" aria-selected="false" data-formtab="app">앱 · 미니앱</button>
+            <button class="ftab" role="tab" aria-selected="false" data-formtab="partner">제휴 · 기타</button>
+          </div>
+
+          <form id="inquiryForm" novalidate>
+            <div class="field-row">
+              <label class="field">
+                <span>이름 / 회사 <i>*</i></span>
+                <input type="text" name="name" autocomplete="name" required placeholder="홍길동 · 스튜디오 OOO">
+              </label>
+              <label class="field">
+                <span>이메일 <i>*</i></span>
+                <input type="email" name="email" autocomplete="email" required placeholder="you@company.com">
+              </label>
+            </div>
+
+            <label class="field">
+              <span>연락처 <em>선택</em></span>
+              <input type="tel" name="phone" autocomplete="tel" placeholder="010-0000-0000">
+            </label>
+
+            <label class="field" data-ftab="web app">
+              <span>프로젝트 유형</span>
+              <select name="type">
+                <option value="">선택해 주세요</option>
+                <option value="브랜드 랜딩">브랜드 랜딩</option>
+                <option value="포트폴리오 사이트">포트폴리오 사이트</option>
+                <option value="커머스 · 예약">커머스 · 예약</option>
+                <option value="3D 인터랙티브 웹">3D 인터랙티브 웹</option>
+                <option value="모바일 게임">모바일 게임</option>
+                <option value="토스 미니앱">토스 미니앱</option>
+                <option value="기타">기타</option>
+              </select>
+            </label>
+            <label class="field" data-ftab="partner" hidden>
+              <span>제안 유형</span>
+              <select name="ptype">
+                <option value="">선택해 주세요</option>
+                <option value="제휴 · 협업">제휴 · 협업</option>
+                <option value="외주 · 상주 협업">외주 · 상주 협업</option>
+                <option value="미디어 · 인터뷰">미디어 · 인터뷰</option>
+                <option value="기타">기타</option>
+              </select>
+            </label>
+
+            <div class="field-row">
+              <label class="field" data-ftab="web app">
+                <span>프로젝트 규모</span>
+                <select name="scale">
+                  <option value="">상담 후 결정</option>
+                  <option value="소규모 — 랜딩 1~2페이지">소규모 — 랜딩 1~2페이지</option>
+                  <option value="중간 — 다페이지 · 기능 포함">중간 — 다페이지 · 기능 포함</option>
+                  <option value="대규모 — 앱 · 3D 포함">대규모 — 앱 · 3D 포함</option>
+                  <option value="미정">아직 미정</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>희망 일정</span>
+                <input type="text" name="timeline" placeholder="예: 2027년 2월, 또는 미정">
+              </label>
+            </div>
+
+            <label class="field">
+              <span>내용 <i>*</i></span>
+              <textarea name="message" rows="5" required placeholder="무엇을 만들고 싶은지, 참고할 사이트나 자료가 있다면 함께 적어 주세요."></textarea>
+            </label>
+
+            <p class="form-error" id="formError" role="alert" hidden></p>
+
+            <div class="form-foot">
+              <button type="submit" class="btn btn-solid btn-submit"><span>문의 정리하기</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <p>전송 전에 내용을 확인할 수 있습니다.</p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="brand brand-lg">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="4.6" fill="none" stroke="currentColor" stroke-width="1.3"/>
+            <ellipse cx="16" cy="16" rx="12" ry="4.4" fill="none" stroke="currentColor" stroke-width=".9" opacity=".65" transform="rotate(-28 16 16)"/>
+            <circle cx="26.2" cy="10.6" r="1.5" fill="#E5C98B"/>
+          </svg>
+          <span class="brand-word">HAODIN</span>
+        </div>
+        <p>게임, 미니앱, AI 미디어, 웹.<br>인천에서 만듭니다.</p>
+      </div>
+      <nav class="foot-nav" aria-label="푸터 메뉴">
+        <div>
+          <span>Site</span>
+          <a href="#manifesto">Manifesto</a>
+          <a href="#pillars">Practices</a>
+          <a href="#works">Works</a>
+          <a href="#process">Process</a>
+          <a href="#inquiry">Commission</a>
+        </div>
+        <div>
+          <span>Contact</span>
+          <a href="mailto:jominsu039@gmail.com">Email</a>
+          <a href="#top">Back to top</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="foot-info">
+      <p>상호 하오딘 (HAODIN) · 대표 조민수</p>
+      <p>사업자등록번호 567-41-01368</p>
+      <p>통신판매업 신고 제 2026-인천서해-1445호</p>
+      <p><a href="mailto:jominsu039@gmail.com">jominsu039@gmail.com</a></p>
+    </div>
+
+    <div class="foot-bottom">
+      <span>© 2026 HAODIN. All rights reserved.</span>
+      <span class="foot-note">이미지는 AI로 생성한 콘셉트 비주얼입니다.</span>
+      <span>Designed &amp; built in Incheon</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Inquiry modal -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-x" aria-label="닫기" data-close-modal>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </button>
+    <p class="eyebrow">Review</p>
+    <h3 id="modalTitle">문의 내용을 정리했습니다.</h3>
+    <p class="modal-lead">아래 내용을 메일 앱으로 보내거나 복사해서 전달해 주세요. 이 페이지는 내용을 저장하지 않습니다.</p>
+    <pre class="modal-body" id="modalBody"></pre>
+    <div class="modal-actions">
+      <a class="btn btn-solid" id="mailBtn" href="#"><span>메일 앱으로 보내기</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="btn btn-ghost" id="copyBtn" type="button">내용 복사</button>
+    </div>
+    <p class="modal-foot">받는 사람 <a href="mailto:jominsu039@gmail.com">jominsu039@gmail.com</a></p>
+  </div>
+</div>
+
+<script type="module" src="assets/js/site.js"></script>
+<script type="module" src="assets/js/orb.js"></script>
+</body>
+</html>
