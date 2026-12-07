@@ -910,7 +910,7 @@ body{background:var(--ink)}
 /* ---------- opening: light, never a black curtain ---------- */
 .dive-veil{
   position:fixed;inset:0;z-index:1400;pointer-events:none;opacity:var(--dive,0);
-  background:radial-gradient(circle at 50% 45%,rgba(226,246,255,.86),rgba(var(--accent-rgb),.3) 32%,rgba(var(--accent-rgb),0) 64%);
+  background:radial-gradient(circle at 50% 45%,rgba(226,246,255,.78),rgba(var(--accent-rgb),.28) 32%,rgba(var(--accent-rgb),0) 64%);
   mix-blend-mode:screen;
 }
 .intro-flare{
@@ -1017,7 +1017,8 @@ html[data-orb="ready"] .css-core{opacity:0}
 .hero-rail::before{content:"";width:1px;height:64px;background:linear-gradient(180deg,transparent,rgba(var(--text-rgb),.35))}
 
 .impact{
-  position:relative;z-index:2;padding:clamp(28px,3.6vw,48px) 0 clamp(24px,3.2vw,40px);
+  position:relative;z-index:2;display:flex;align-items:center;
+  min-height:52svh;padding:clamp(28px,4vw,56px) 0;
   border-top:1px solid var(--line);border-bottom:1px solid var(--line);
   background:linear-gradient(180deg,rgba(var(--ink-rgb),.95),var(--ink));
   backdrop-filter:blur(10px) saturate(.85);-webkit-backdrop-filter:blur(10px) saturate(.85);
