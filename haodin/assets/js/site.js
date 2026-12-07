@@ -34,6 +34,7 @@ function setMenu(open) {
   menu.classList.toggle('is-open', open);
   menu.setAttribute('aria-hidden', open ? 'false' : 'true');
   document.body.classList.toggle('is-locked', open);
+  document.body.classList.toggle('menu-open', open);
 }
 toggle?.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
 $$('#mobileMenu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
