@@ -608,6 +608,10 @@ function init() {
   if (!reduceMotion) {
     window.addEventListener('pointerdown', e => {
       if (e.button && e.button !== 0) return;
+      /* UI clicks (links, buttons, fields, the tone switcher) stay clean —
+         the energy wave belongs to the open canvas, not to the controls */
+      const t = e.target;
+      if (t && t.closest && t.closest('a, button, input, select, textarea, label, .tone-card, .tone-dock, .modal')) return;
       spawnRipple(e.clientX, e.clientY);
     }, { passive: true });
   }
